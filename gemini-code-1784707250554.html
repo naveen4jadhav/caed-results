@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAED Exam Results - VTU</title>
+    <style>
+        :root {
+            --primary-color: #1a365d;
+            --secondary-color: #3182ce;
+            --bg-color: #f7fafc;
+            --text-color: #2d3748;
+            --pass-color: #38a169;
+            --fail-color: #e53e3e;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-y: auto;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 650px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            padding: 15px 15px 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header h2 {
+            margin: 4px 0 0;
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: #cbd5e0;
+        }
+        
+        .header h3 {
+            margin: 8px 0 6px;
+            font-size: 0.85rem;
+            background-color: var(--secondary-color);
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+        }
+        
+        .exam-details {
+            margin: 5px 0 0 0;
+            font-size: 0.8rem;
+            color: #a0aec0;
+            font-weight: 500;
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            text-transform: uppercase;
+        }
+
+        .captcha-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #edf2f7;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .captcha-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            user-select: none;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="2" cy="2" r="1" fill="%23cbd5e0"/></svg>');
+            padding: 4px 15px;
+            text-decoration: line-through;
+            text-decoration-color: rgba(0,0,0,0.3);
+            border: 1px solid #cbd5e0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #2b6cb0;
+        }
+
+        .error-message {
+            color: var(--fail-color);
+            text-align: center;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+            padding: 8px;
+            background-color: #fff5f5;
+            border-radius: 6px;
+            border: 1px solid #feb2b2;
+            font-size: 0.9rem;
+        }
+
+        .result-section {
+            display: none;
+            padding: 15px 20px;
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .result-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .student-info {
+            text-align: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .student-name {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0 0 4px 0;
+        }
+
+        .student-usn {
+            color: #718096;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .marks-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .mark-box {
+            background-color: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .mark-box.total {
+            grid-column: span 1;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .mark-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #718096;
+            margin-bottom: 4px;
+        }
+        
+        .mark-box.total .mark-label {
+            color: #cbd5e0;
+        }
+
+        .mark-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: block;
+            text-align: center;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .pass { background-color: var(--pass-color); }
+        .fail { background-color: var(--fail-color); }
+
+        .award-banner {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 6px;
+            display: none;
+        }
+        .diamond { background-color: #e6fffa; color: #00b5d8; border: 1px solid #81e6d9; }
+        .gold { background-color: #fffff0; color: #d69e2e; border: 1px solid #f6e05e; }
+        .silver { background-color: #f7fafc; color: #718096; border: 1px solid #cbd5e0; }
+        
+        .feedback-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background-color: #f0f4f8;
+            border-left: 4px solid var(--secondary-color);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #2d3748;
+            text-align: left;
+        }
+
+        .back-btn {
+            margin-top: 15px;
+            background-color: #e2e8f0;
+            color: #4a5568;
+            padding: 10px;
+        }
+        .back-btn:hover {
+            background-color: #cbd5e0;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.75rem;
+            color: #a0aec0;
+            background-color: white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>GOVERNMENT ENGINEERING COLLEGE, RAICHUR</h1>
+            <h2>Visvesvaraya Technological University</h2>
+            <h3>CAED Results (1BCEDEC203)</h3>
+            <p class="exam-details">2nd Semester | ECE Branch | Exams Held: 14th & 15th July</p>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section" id="formSection">
+            <div class="input-group">
+                <label for="usn">Enter USN:</label>
+                <input type="text" id="usn" placeholder="e.g., 3GU25EC001" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label>Security Check:</label>
+                <div class="captcha-box">
+                    <div class="captcha-text" id="captchaDisplay"></div>
+                    <button type="button" style="width: auto; padding: 6px 12px; font-size: 0.9rem;" onclick="generateCaptcha()">↻</button>
+                </div>
+                <input type="text" id="captchaInput" placeholder="Enter the code shown above" autocomplete="off">
+            </div>
+
+            <button onclick="checkResult()">Get Result</button>
+
+            <div class="error-message" id="errorMsg"></div>
+        </div>
+
+        <!-- Result Section -->
+        <div class="result-section" id="resultSection">
+            <div class="result-card">
+                <div class="student-info">
+                    <h2 class="student-name" id="resName">Student Name</h2>
+                    <p class="student-usn" id="resUSN">USN: 3GU25EC001</p>
+                </div>
+
+                <div class="marks-grid">
+                    <div class="mark-box">
+                        <div class="mark-label">Int (50)</div>
+                        <div class="mark-value" id="resInt">-</div>
+                    </div>
+                    <div class="mark-box">
+                        <div class="mark-label">Ext (50)</div>
+                        <div class="mark-value" id="resExt">-</div>
+                    </div>
+                    <div class="mark-box total">
+                        <div class="mark-label">Total</div>
+                        <div class="mark-value" id="resTot">-</div>
+                    </div>
+                </div>
+
+                <div id="resStatus" class="status-badge pass">PASS</div>
+                <div id="resAward" class="award-banner"></div>
+                
+                <div id="resFeedback" class="feedback-box"></div>
+            </div>
+            
+            <button class="back-btn" onclick="resetForm()">Search Another USN</button>
+        </div>
+        
+        <div class="footer">
+            Designed for ECE Stream Batch
+        </div>
+    </div>
+
+    <script>
+        const resultsData = [
+    {
+        "USN": "3GU25EC001",
+        "Name": "ABHISHEK SANJUKUMAR SUTAR",
+        "Internal": 34,
+        "External_50": 30,
+        "Total": 64,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC002",
+        "Name": "AHMED HUSSAIN",
+        "Internal": 50,
+        "External_50": 39,
+        "Total": 89,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC003",
+        "Name": "AISHWARYA",
+        "Internal": 38,
+        "External_50": 37,
+        "Total": 75,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC004",
+        "Name": "AJMEER ALI",
+        "Internal": 22,
+        "External_50": 19,
+        "Total": 41,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC005",
+        "Name": "AKASH",
+        "Internal": 36,
+        "External_50": 25,
+        "Total": 61,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC006",
+        "Name": "ALVEENA SHEEZA",
+        "Internal": 22,
+        "External_50": 1,
+        "Total": 23,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC007",
+        "Name": "ANANYA R",
+        "Internal": 41,
+        "External_50": 33,
+        "Total": 74,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC008",
+        "Name": "ANNAPURNA",
+        "Internal": 24,
+        "External_50": 37,
+        "Total": 61,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC009",
+        "Name": "ASHOK",
+        "Internal": 31,
+        "External_50": 29,
+        "Total": 60,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC010",
+        "Name": "AYESHA SIDDIQUA",
+        "Internal": 48,
+        "External_50": 41,
+        "Total": 89,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC011",
+        "Name": "B MADIHA",
+        "Internal": 49,
+        "External_50": 44,
+        "Total": 93,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC012",
+        "Name": "BABIBA",
+        "Internal": 50,
+        "External_50": 47,
+        "Total": 97,
+        "Status": "PASS",
+        "Award": "\ud83e\udd47 GOLD"
+    },
+    {
+        "USN": "3GU25EC013",
+        "Name": "BABUGOUDA KANAKARADDI",
+        "Internal": 42,
+        "External_50": 29,
+        "Total": 71,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC014",
+        "Name": "BHAGYASHREE",
+        "Internal": 49,
+        "External_50": 38,
+        "Total": 87,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC015",
+        "Name": "BHARATASIMHA REDDY",
+        "Internal": 25,
+        "External_50": 20,
+        "Total": 45,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC016",
+        "Name": "BHEEMASHANKAR",
+        "Internal": 43,
+        "External_50": 39,
+        "Total": 82,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC017",
+        "Name": "BI BI RUQAYYA",
+        "Internal": 49,
+        "External_50": 44,
+        "Total": 93,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC018",
+        "Name": "DHAREPPA",
+        "Internal": 28,
+        "External_50": 14,
+        "Total": 42,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC019",
+        "Name": "DRUVA PRABHU DALALAKAR",
+        "Internal": 41,
+        "External_50": 41,
+        "Total": 82,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC020",
+        "Name": "ERAMMA",
+        "Internal": 48,
+        "External_50": 37,
+        "Total": 85,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC021",
+        "Name": "GANESH",
+        "Internal": 42,
+        "External_50": 28,
+        "Total": 70,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC022",
+        "Name": "H A POORVITHA",
+        "Internal": 50,
+        "External_50": 50,
+        "Total": 100,
+        "Status": "PASS",
+        "Award": "\ud83d\udc8e DIAMOND"
+    },
+    {
+        "USN": "3GU25EC023",
+        "Name": "HANUMESH",
+        "Internal": 47,
+        "External_50": 38,
+        "Total": 85,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC024",
+        "Name": "HARISH",
+        "Internal": 28,
+        "External_50": 24,
+        "Total": 52,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC025",
+        "Name": "HARSHA V",
+        "Internal": 50,
+        "External_50": 47,
+        "Total": 97,
+        "Status": "PASS",
+        "Award": "\ud83e\udd47 GOLD"
+    },
+    {
+        "USN": "3GU25EC026",
+        "Name": "HULIGEMMA",
+        "Internal": 44,
+        "External_50": 37,
+        "Total": 81,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC027",
+        "Name": "ISHWARYA T",
+        "Internal": 50,
+        "External_50": 46,
+        "Total": 96,
+        "Status": "PASS",
+        "Award": "\ud83e\udd48 SILVER"
+    },
+    {
+        "USN": "3GU25EC028",
+        "Name": "K RAKSHITHA",
+        "Internal": 40,
+        "External_50": 31,
+        "Total": 71,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC029",
+        "Name": "KALLAPPA KURI",
+        "Internal": 48,
+        "External_50": 35,
+        "Total": 83,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC030",
+        "Name": "KIRAN SIDDAPPA KOTI",
+        "Internal": 38,
+        "External_50": 31,
+        "Total": 69,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC031",
+        "Name": "LAXMAN",
+        "Internal": 30,
+        "External_50": 27,
+        "Total": 57,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC032",
+        "Name": "MADIHA MARUQH",
+        "Internal": 40,
+        "External_50": 28,
+        "Total": 68,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC033",
+        "Name": "MAHAMAD SAMEER",
+        "Internal": 41,
+        "External_50": 39,
+        "Total": 80,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC034",
+        "Name": "MATHIYA RAMSHA",
+        "Internal": 46,
+        "External_50": 40,
+        "Total": 86,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC035",
+        "Name": "MEGHANA",
+        "Internal": 31,
+        "External_50": 15,
+        "Total": 46,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC036",
+        "Name": "MOSIN NADUVINAMANI",
+        "Internal": 37,
+        "External_50": 38,
+        "Total": 75,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC037",
+        "Name": "NAJIYA BEGUM",
+        "Internal": 44,
+        "External_50": 45,
+        "Total": 89,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC038",
+        "Name": "NAVEEN KUMAR",
+        "Internal": 47,
+        "External_50": 27,
+        "Total": 74,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC039",
+        "Name": "NEHA",
+        "Internal": 43,
+        "External_50": 32,
+        "Total": 75,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC040",
+        "Name": "OMKAR",
+        "Internal": 29,
+        "External_50": 15,
+        "Total": 44,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC041",
+        "Name": "PAVITRA",
+        "Internal": 45,
+        "External_50": 33,
+        "Total": 78,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC042",
+        "Name": "PRAMOD",
+        "Internal": 47,
+        "External_50": 23,
+        "Total": 70,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC043",
+        "Name": "RAGHAVENDRA K L",
+        "Internal": 37,
+        "External_50": 29,
+        "Total": 66,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC044",
+        "Name": "RAGHU",
+        "Internal": 22,
+        "External_50": 25,
+        "Total": 47,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC045",
+        "Name": "ROHINI P N",
+        "Internal": 43,
+        "External_50": 23,
+        "Total": 66,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC046",
+        "Name": "RUSHIKESH",
+        "Internal": 31,
+        "External_50": 5,
+        "Total": 36,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC047",
+        "Name": "SAKRAMMA TOTAD",
+        "Internal": 50,
+        "External_50": 50,
+        "Total": 100,
+        "Status": "PASS",
+        "Award": "\ud83d\udc8e DIAMOND"
+    },
+    {
+        "USN": "3GU25EC048",
+        "Name": "SAMARTH",
+        "Internal": 27,
+        "External_50": 12,
+        "Total": 39,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC049",
+        "Name": "SANDHYARANI BIRADAR",
+        "Internal": 46,
+        "External_50": 20,
+        "Total": 66,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC050",
+        "Name": "SANJANA",
+        "Internal": 50,
+        "External_50": 46,
+        "Total": 96,
+        "Status": "PASS",
+        "Award": "\ud83e\udd48 SILVER"
+    },
+    {
+        "USN": "3GU25EC051",
+        "Name": "Santosh",
+        "Internal": 46,
+        "External_50": 39,
+        "Total": 85,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC052",
+        "Name": "SANTOSH HUDEDAR",
+        "Internal": 47,
+        "External_50": 40,
+        "Total": 87,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC053",
+        "Name": "SHILPA",
+        "Internal": 43,
+        "External_50": 14,
+        "Total": 57,
+        "Status": "FAIL",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC054",
+        "Name": "SHOBHA",
+        "Internal": 48,
+        "External_50": 38,
+        "Total": 86,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC055",
+        "Name": "SRIKANTH",
+        "Internal": 35,
+        "External_50": 25,
+        "Total": 60,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC056",
+        "Name": "SRUSHTI BASAVARAJ WADDAR",
+        "Internal": 40,
+        "External_50": 19,
+        "Total": 59,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC057",
+        "Name": "SUGURESH",
+        "Internal": 47,
+        "External_50": 43,
+        "Total": 90,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC058",
+        "Name": "SUREKHA YALAGI",
+        "Internal": 49,
+        "External_50": 42,
+        "Total": 91,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC059",
+        "Name": "SYEDA IFFATH FATIMA",
+        "Internal": 30,
+        "External_50": 19,
+        "Total": 49,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC060",
+        "Name": "VAISHANAVI",
+        "Internal": 47,
+        "External_50": 22,
+        "Total": 69,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC061",
+        "Name": "VEERESH",
+        "Internal": 22,
+        "External_50": 20,
+        "Total": 42,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC062",
+        "Name": "VINEETH KUMAR JITRE",
+        "Internal": 28,
+        "External_50": 23,
+        "Total": 51,
+        "Status": "PASS",
+        "Award": "-"
+    },
+    {
+        "USN": "3GU25EC063",
+        "Name": "ZOYA NAAZ",
+        "Internal": 47,
+        "External_50": 36,
+        "Total": 83,
+        "Status": "PASS",
+        "Award": "-"
+    }
+];
+
+        let currentCaptcha = "";
+
+        function generateCaptcha() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            currentCaptcha = "";
+            for (let i = 0; i < 5; i++) {
+                currentCaptcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById("captchaDisplay").textContent = currentCaptcha;
+            document.getElementById("captchaInput").value = "";
+        }
+        
+        function getFeedbackMessage(total, status) {
+            if (status === "FAIL") return "💡 <b>Needs Improvement:</b> Engineering drawing takes practice. Review concepts, practice regularly, and you will bounce back.";
+            if (total === 100) return "🌟 <b>Outstanding!</b> A perfect score. Your precision and mastery are exceptional. Keep shining!";
+            if (total >= 90) return "🏆 <b>Excellent Work!</b> You have demonstrated a phenomenal understanding of the subject.";
+            if (total >= 80) return "👏 <b>Great Job!</b> A strong performance. Your hard work is clearly reflecting in your grades.";
+            if (total >= 70) return "👍 <b>Good Effort!</b> You have a solid grasp. A little more CAD practice will push you into the top tiers.";
+            if (total >= 60) return "📈 <b>Fair Performance:</b> You have cleared well, but there is room to improve. Keep pushing yourself!";
+            return "✅ <b>Passed:</b> Focus on improving your precision for future subjects.";
+        }
+
+        function checkResult() {
+            const usnInput = document.getElementById("usn").value.trim().toUpperCase();
+            const capInput = document.getElementById("captchaInput").value.trim().toUpperCase();
+            const errorMsg = document.getElementById("errorMsg");
+
+            if (usnInput === "") {
+                showError("Please enter a valid USN.");
+                return;
+            }
+            if (capInput !== currentCaptcha) {
+                showError("Incorrect Captcha. Please try again.");
+                generateCaptcha();
+                return;
+            }
+
+            const student = resultsData.find(s => s.USN === usnInput);
+
+            if (student) {
+                displayResult(student);
+            } else {
+                showError("USN not found. Please check and try again.");
+                generateCaptcha();
+            }
+        }
+
+        function showError(msg) {
+            const errorElement = document.getElementById("errorMsg");
+            errorElement.textContent = msg;
+            errorElement.style.display = "block";
+            
+            setTimeout(() => {
+                errorElement.style.display = "none";
+            }, 4000);
+        }
+
+        function displayResult(data) {
+            document.getElementById("formSection").style.display = "none";
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("errorMsg").style.display = "none";
+
+            document.getElementById("resName").textContent = data.Name;
+            document.getElementById("resUSN").textContent = "USN: " + data.USN;
+            document.getElementById("resInt").textContent = data.Internal;
+            document.getElementById("resExt").textContent = data.External_50;
+            document.getElementById("resTot").textContent = data.Total;
+
+            const statusBadge = document.getElementById("resStatus");
+            statusBadge.textContent = data.Status;
+            statusBadge.className = "status-badge " + (data.Status === "PASS" ? "pass" : "fail");
+
+            const awardBanner = document.getElementById("resAward");
+            if (data.Award !== "-") {
+                awardBanner.innerHTML = data.Award + " AWARD";
+                awardBanner.style.display = "block";
+                
+                if(data.Award.includes("DIAMOND")) awardBanner.className = "award-banner diamond";
+                else if(data.Award.includes("GOLD")) awardBanner.className = "award-banner gold";
+                else if(data.Award.includes("SILVER")) awardBanner.className = "award-banner silver";
+            } else {
+                awardBanner.style.display = "none";
+            }
+            
+            const feedbackBox = document.getElementById("resFeedback");
+            feedbackBox.innerHTML = getFeedbackMessage(data.Total, data.Status);
+        }
+
+        function resetForm() {
+            document.getElementById("usn").value = "";
+            document.getElementById("captchaInput").value = "";
+            document.getElementById("resultSection").style.display = "none";
+            document.getElementById("formSection").style.display = "block";
+            generateCaptcha();
+        }
+
+        window.onload = function() {
+            generateCaptcha();
+            
+            document.getElementById("captchaInput").addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    checkResult();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
