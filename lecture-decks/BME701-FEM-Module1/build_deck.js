@@ -124,6 +124,22 @@ function boxedFormula(slide, x, y, w, h, tex, opts = {}) {
   });
 }
 
+// Boxed rendered-equation image (matches slides 27 / 30 / 36 / 41 style).
+function boxedImage(slide, x, y, w, h, imgPath, opts = {}) {
+  slide.addShape(pres.ShapeType.roundRect, {
+    x, y, w, h,
+    fill: { color: opts.fill || CREAM },
+    line: { color: opts.border || MAROON, width: 1.6 },
+    rectRadius: 0.08,
+  });
+  const pad = opts.pad != null ? opts.pad : 0.15;
+  slide.addImage({
+    path: imgPath,
+    x: x + pad, y: y + pad, w: w - 2 * pad, h: h - 2 * pad,
+    sizing: { type: 'contain', w: w - 2 * pad, h: h - 2 * pad },
+  });
+}
+
 function keyPoint(slide, x, y, w, h, title, body) {
   slide.addShape(pres.ShapeType.roundRect, {
     x, y, w, h, fill: { color: BOX },
@@ -877,7 +893,7 @@ function slide_stress_def() {
     'Stress  σ  =  internal force per unit area at a point in a body.',
     'Two types :  normal stress (σ) acts perpendicular to a plane, shear stress (τ) acts parallel to it.',
     'At any point in 3-D there are 3 normal + 6 shear components → 9, but symmetry gives 6 independent.',
-    'Standard notation  σₓ, σᵧ, σ_z, τ_{xy}, τ_{yz}, τ_{zx}.',
+    'Standard notation  σₓ, σᵧ, σzz, τₓᵧ, τyz, τzx.',
     'Units in SI : N/mm²  =  MPa.',
   ], { fontSize: 20, x: 0.5, y: 1.4, w: 6.6, h: 5.4 });
   s.addImage({ path: `${FIG}/fig10_stress_cube.png`, x: 7.2, y: 1.35, w: 5.9, h: 4.5 });
@@ -895,8 +911,8 @@ function slide_strain_def() {
   const s = contentSlide('Strain  —  Definition and Notation');
   bullets(s, [
     'Strain  ε  =  change in length per unit original length (a pure ratio).',
-    'Normal strain εₓ, εᵧ, ε_z — stretching / compression of material fibres.',
-    'Shear strain γ_{xy}, γ_{yz}, γ_{zx} — angular distortion between two originally perpendicular fibres.',
+    'Normal strain (εₓ, εᵧ and εzz) — stretching / compression of material fibres.',
+    'Shear strain (γₓᵧ, γyz and γzx) — angular distortion between two originally perpendicular fibres.',
     'Strain is what the material actually feels; stress is what we compute from it via Hooke’s law.',
     'Dimensionless — usually stated as mm / mm.',
   ], { fontSize: 20, x: 0.5, y: 1.4, w: 6.5, h: 5.4 });
@@ -942,17 +958,15 @@ function slide_sd_2d() {
     x: 0.5, y: 1.35, w: 12.4, h: 0.45,
     fontFace: FONT, fontSize: 19, italic: true, color: NAVY, margin: 0,
   });
-  boxedFormula(s, 1.0, 2.0, 11.3, 3.1,
-    'εₓ = ∂u/∂x       εᵧ = ∂v/∂y       γ_{xy} = ∂u/∂y + ∂v/∂x',
-    { size: 28 });
+  boxedImage(s, 1.0, 2.0, 11.3, 3.1, `${FIG}/eq_28_strain2d.png`);
   bullets(s, [
-    'Three strain components per point → normal strains εₓ, εᵧ and one engineering shear γ_{xy}.',
+    'Three strain components per point → normal strains εₓ, εᵧ and one engineering shear γₓᵧ.',
     'Compactly :  { ε } = [ ∂ ] { u }   where [ ∂ ] is the differential operator matrix.',
     'This 3-vector of strains multiplies the 3×3 material matrix D on the next section.',
   ], { x: 0.5, y: 5.35, w: 12.4, h: 1.55, fontSize: 19 });
   s.addNotes(
     'Sketch a rectangular element and label u and v at each corner; use partial derivatives to arrive at the three strains. ' +
-    'Emphasise the physical picture using Fig. 1.12 for the definitions of εₓ, εᵧ and γ_{xy}.'
+    'Emphasise the physical picture using Fig. 1.12 for the definitions of εₓ, εᵧ and γₓᵧ.'
   );
 }
 
@@ -965,22 +979,11 @@ function slide_sd_3d() {
     x: 0.5, y: 1.35, w: 12.4, h: 0.4,
     fontFace: FONT, fontSize: 19, italic: true, color: NAVY, margin: 0,
   });
-  const rows = [
-    [{ text: 'Normal strains', options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
-     { text: 'Shear strains',  options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } }],
-    [{ text: 'εₓ = ∂u/∂x' }, { text: 'γ_{xy} = ∂u/∂y + ∂v/∂x' }],
-    [{ text: 'εᵧ = ∂v/∂y' }, { text: 'γ_{yz} = ∂v/∂z + ∂w/∂y' }],
-    [{ text: 'ε_z = ∂w/∂z' }, { text: 'γ_{zx} = ∂w/∂x + ∂u/∂z' }],
-  ];
-  s.addTable(rows, {
-    x: 0.5, y: 1.85, w: 12.4, colW: [6.2, 6.2],
-    fontFace: FONT, fontSize: 22, color: BLACK,
-    border: { pt: 0.75, color: NAVY }, valign: 'middle', align: 'center',
-    autoPage: false,
-  });
-  keyPoint(s, 0.5, 4.7, 12.4, 2.2,
+  boxedImage(s, 0.5, 1.85, 12.4, 3.6, `${FIG}/eq_29_strain3d.png`,
+             { fill: WHITE, border: NAVY });
+  keyPoint(s, 0.5, 5.6, 12.4, 1.35,
     'Six independent strain components',
-    'The 6-vector  { ε } = { εₓ  εᵧ  ε_z  γ_{xy}  γ_{yz}  γ_{zx} }ᵀ  ' +
+    'The strain 6-vector  { εₓ  εᵧ  εzz  γₓᵧ  γyz  γzx }ᵀ  ' +
     'multiplies the 6 × 6 elasticity matrix D of the 3-D stress-strain law.'
   );
   s.addNotes(
@@ -1019,8 +1022,8 @@ function slide_plane() {
       { text: 'Case', options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
       { text: 'Assumption', options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
     ],
-    [{ text: 'Plane stress' }, { text: 'σ_z = τ_{xz} = τ_{yz} = 0   (thin plate)' }],
-    [{ text: 'Plane strain' }, { text: 'ε_z = γ_{xz} = γ_{yz} = 0   (long body)' }],
+    [{ text: 'Plane stress' }, { text: 'σzz = τxz = τyz = 0   (thin plate)' }],
+    [{ text: 'Plane strain' }, { text: 'εzz = γxz = γyz = 0   (long body)' }],
   ];
   s.addTable(rows, {
     x: 8.65, y: 1.4, w: 4.45, colW: [1.6, 2.85],
@@ -1050,15 +1053,8 @@ function slide_hooke_3d() {
     x: 0.5, y: 1.35, w: 12.4, h: 0.5,
     fontFace: FONT, fontSize: 20, italic: true, color: NAVY, align: 'center', margin: 0,
   });
-  boxedFormula(s, 0.7, 1.95, 12.0, 3.7,
-    'D  =  E / ((1 + ν)(1 − 2ν)) ·\n' +
-    '[ 1−ν       ν          ν          0            0            0        ]\n' +
-    '[  ν       1−ν         ν          0            0            0        ]\n' +
-    '[  ν        ν         1−ν         0            0            0        ]\n' +
-    '[  0        0          0     (1−2ν)/2         0            0        ]\n' +
-    '[  0        0          0          0       (1−2ν)/2         0        ]\n' +
-    '[  0        0          0          0            0       (1−2ν)/2 ]',
-    { size: 12 });
+  boxedImage(s, 0.7, 1.95, 12.0, 3.7, `${FIG}/eq_32_dmatrix.png`,
+             { fill: WHITE, border: NAVY });
   bullets(s, [
     'D is 6 × 6, symmetric, positive definite, function of E and ν only (isotropic material).',
     'For orthotropic / composite materials D becomes fully populated with independent moduli.',
@@ -1275,8 +1271,8 @@ function slide_k_props() {
 function slide_k_props2() {
   const s = contentSlide('Properties of  [K]   (Contd.)');
   bullets(s, [
-    'All diagonal terms  K_{ii}  >  0 — reflects that pulling a node needs positive force.',
-    'Off-diagonal K_{ij} is non-zero only if nodes i and j share an element (connectivity property).',
+    'All diagonal terms  Kᵢᵢ  >  0 — reflects that pulling a node needs positive force.',
+    'Off-diagonal Kᵢⱼ is non-zero only if nodes i and j share an element (connectivity property).',
     'Physical units — every entry has units of stiffness (N/mm for structural problems).',
     'Once essential BCs are applied, [K] becomes positive definite and safely invertible.',
     'Same properties inherited by the global K, which is a sum of the element k’s.',
@@ -1320,19 +1316,15 @@ function slide_assembly_ex1() {
     x: 0.5, y: 2.6, w: 6.2, h: 0.4,
     fontFace: FONT, fontSize: 18, bold: true, color: NAVY, margin: 0,
   });
-  boxedFormula(s, 0.5, 3.05, 6.2, 1.65,
-    'k^{(1)}  =  200 ·\n[   1   −1 ]\n[ −1    1 ]',
-    { size: 18 });
+  boxedImage(s, 0.5, 3.05, 6.2, 1.65, `${FIG}/eq_42_k1.png`, { fill: WHITE, border: NAVY });
   s.addText('Element (2)  connects nodes 2 – 3  :', {
     x: 6.9, y: 2.6, w: 6.2, h: 0.4,
     fontFace: FONT, fontSize: 18, bold: true, color: NAVY, margin: 0,
   });
-  boxedFormula(s, 6.9, 3.05, 6.2, 1.65,
-    'k^{(2)}  =  300 ·\n[   1   −1 ]\n[ −1    1 ]',
-    { size: 18 });
+  boxedImage(s, 6.9, 3.05, 6.2, 1.65, `${FIG}/eq_42_k2.png`, { fill: WHITE, border: NAVY });
   bullets(s, [
-    'Numerically :  k^{(1)}  =  [ 200  −200 ; −200  200 ]   N/mm',
-    'Numerically :  k^{(2)}  =  [ 300  −300 ; −300  300 ]   N/mm',
+    'Fully written out  k⁽¹⁾  =  [ 200  −200 ; −200  200 ]  N/mm.',
+    'Fully written out  k⁽²⁾  =  [ 300  −300 ; −300  300 ]  N/mm.',
   ], { x: 0.5, y: 4.85, w: 12.4, h: 2.1, fontSize: 18 });
   s.addNotes(
     'Walk through the numbers carefully. Explain that k₁ and k₂ were computed as A₁E₁/L₁ and A₂E₂/L₂ — students should verify one on the side. ' +
@@ -1349,16 +1341,8 @@ function slide_assembly_ex2() {
     x: 0.5, y: 1.35, w: 12.4, h: 0.5,
     fontFace: FONT, fontSize: 20, italic: true, color: NAVY, margin: 0,
   });
-  boxedFormula(s, 1.0, 2.0, 11.3, 3.3,
-    'K  =  [  200         −200            0        ]\n' +
-    '         [ −200   200+300     −300     ]\n' +
-    '         [    0         −300         300      ]   N/mm',
-    { size: 18 });
-  boxedFormula(s, 1.0, 5.45, 11.3, 1.5,
-    'K  =  [  200   −200      0   ]\n' +
-    '         [ −200    500   −300 ]\n' +
-    '         [    0    −300   300 ]',
-    { size: 18, fill: BOX, border: NAVY, color: NAVY });
+  boxedImage(s, 1.0, 2.0, 11.3, 4.95, `${FIG}/eq_43_globalK.png`,
+             { fill: WHITE, border: NAVY, pad: 0.2 });
   s.addNotes(
     'Explain how (200+300) at position (2,2) is exactly the “shared-node” overlap term from Fig. 1.15. ' +
     'Show that the sum of each row is 0 (row-sum property) — a good self-check for exam students.'
@@ -1371,14 +1355,16 @@ function slide_assembly_ex2() {
 function slide_load_vector() {
   const s = contentSlide('Assembly of the Global Load Vector');
   bullets(s, [
-    'Element load vector f^{(e)} carries body-force + traction + point-load contributions at its nodes.',
-    'Assembly is identical to K : place each entry of f^{(e)} in the global row that corresponds to its DOF.',
+    'Element load vector f⁽ᵉ⁾ carries body-force + traction + point-load contributions at its nodes.',
+    'Assembly is identical to K : place each entry of f⁽ᵉ⁾ in the global row that corresponds to its DOF.',
     'Where two elements share a node, their nodal forces add up.',
     'Point loads applied directly at a node are inserted straight into F, no integration required.',
   ], { fontSize: 20 });
-  boxedFormula(s, 1.5, 5.35, 10.3, 1.6,
-    'F  =  Σ  f^{(e)}   (global load vector, size = total DOFs)',
-    { size: 22 });
+  boxedImage(s, 3.9, 5.30, 5.5, 1.35, `${FIG}/eq_44_F.png`, { fill: WHITE, border: NAVY });
+  s.addText('global load vector,   size = total DOFs', {
+    x: 0.5, y: 6.72, w: 12.4, h: 0.32,
+    fontFace: FONT, fontSize: 14, italic: true, color: NAVY, align: 'center', margin: 0,
+  });
   s.addNotes(
     'Draw the analogy : K is the sum of element k’s in global slots; F is the sum of element f’s in the same slots. ' +
     'Point out that concentrated (nodal) loads bypass the integration step — a good simplification for undergraduate numericals.'
@@ -1431,7 +1417,7 @@ function slide_bc_overview() {
      { text: 'Recover from the deleted rows after solving.' }],
     [{ text: 'Penalty' },
      { text: 'Add a very stiff spring C to the K_{ii} of the fixed DOF; keep the system size unchanged.' },
-     { text: 'Reaction = − C ( Q_i − a ) where a is the prescribed value.' }],
+     { text: 'Reaction = − C ( Qᵢ − a ) where a is the prescribed value.' }],
   ];
   s.addTable(rows, {
     x: 0.5, y: 1.4, w: 12.4, colW: [2.4, 6.5, 3.5],
@@ -1456,7 +1442,7 @@ function slide_elim_steps() {
   s.addImage({ path: `${FIG}/fig15_elimination.png`, x: 0.5, y: 1.35, w: 8.4, h: 3.5 });
   figureCaption(s, 0.5, 4.85, 8.4, 'Fig. 1.16 — Row/column deletion for a fixed DOF');
   bullets(s, [
-    'Identify every fixed DOF (Q_i = 0 or Q_i = a).',
+    'Identify every fixed DOF (Qᵢ = 0 or Qᵢ = a).',
     'Delete the corresponding rows & columns of K and rows of F.',
     'Solve the reduced K Q = F for the free DOFs.',
     'Back-substitute to compute reactions from the deleted rows.',
@@ -1506,13 +1492,13 @@ function slide_penalty_steps() {
   figureCaption(s, 0.5, 4.65, 8.4, 'Fig. 1.17 — Very stiff spring C at the fixed DOF');
   bullets(s, [
     'For every fixed DOF i with prescribed value a :',
-    'Add  C  to the diagonal entry  K_{ii}.',
-    'Add  C · a  to the right-hand side  F_i.',
+    'Add  C  to the diagonal entry  Kᵢᵢ.',
+    'Add  C · a  to the right-hand side  Fᵢ.',
     'Choose  C  ≈  10⁴ … 10⁷  ×  max diagonal of K.',
   ], { x: 8.9, y: 1.35, w: 4.2, h: 4.0, fontSize: 15 });
   keyPoint(s, 0.5, 5.2, 12.5, 1.75,
     'Reaction force in penalty method',
-    'R_i  =  − C · ( Q_i − a )  →  after solving, C · (Q_i − a) equals the negative of the reaction, so it can be recovered directly.'
+    'Rᵢ  =  − C · ( Qᵢ − a )  →  after solving, C · (Qᵢ − a) equals the negative of the reaction, so it can be recovered directly.'
   );
   s.addNotes(
     'Give an intuition : we replace the rigid constraint by a very stiff spring; the mathematics keeps the system size unchanged. ' +
@@ -1529,23 +1515,16 @@ function slide_penalty_worked() {
     x: 0.5, y: 1.35, w: 12.4, h: 0.5,
     fontFace: FONT, fontSize: 16, italic: true, color: NAVY, margin: 0,
   });
-  boxedFormula(s, 0.5, 1.9, 12.4, 2.4,
-    'Modified system  :\n' +
-    '[ 200 + 10⁸    −200          0     ] { Q₁ }   { 0 + 10⁸·0 }\n' +
-    '[   −200         500      −300   ] { Q₂ } = {       0        }\n' +
-    '[      0        −300       300   ] { Q₃ }   {     600         }',
-    { size: 14 });
-  boxedFormula(s, 0.5, 4.45, 6.0, 2.5,
-    'Solve :\n' +
-    'Q₁  ≈  6 × 10⁻⁶ mm  ≈  0\n' +
-    'Q₂  ≈  3.0 mm\n' +
-    'Q₃  ≈  5.0 mm',
-    { size: 17, fill: BOX, border: NAVY, color: NAVY });
-  boxedFormula(s, 6.7, 4.45, 6.3, 2.5,
-    'Reaction at node 1  :\n' +
-    'R₁  ≈  − C · (Q₁ − 0)\n' +
-    '     ≈  −600 N',
-    { size: 17, fill: BOX, border: MAROON, color: MAROON });
+  s.addText('Modified system  :', {
+    x: 0.5, y: 1.9, w: 12.4, h: 0.35,
+    fontFace: FONT, fontSize: 16, bold: true, color: MAROON, margin: 0,
+  });
+  boxedImage(s, 0.5, 2.3, 12.4, 2.05, `${FIG}/eq_50_system.png`,
+             { fill: WHITE, border: MAROON, pad: 0.12 });
+  boxedImage(s, 0.5, 4.5, 6.0, 2.45, `${FIG}/eq_50_solve.png`,
+             { fill: BOX, border: NAVY });
+  boxedImage(s, 6.7, 4.5, 6.3, 2.45, `${FIG}/eq_50_reaction.png`,
+             { fill: BOX, border: MAROON });
   s.addNotes(
     'Same displacements and reaction as elimination method, up to the small residual  Q₁  ≈  6 × 10⁻⁶ mm. ' +
     'Point out that this residual is the price of not enforcing the constraint exactly — negligible for engineering purposes.'
@@ -1564,10 +1543,10 @@ function slide_compare_bc() {
       { text: 'Penalty',           options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
     ],
     [{ text: 'Size of system' }, { text: 'Reduced (N − r)' }, { text: 'Unchanged (N)' }],
-    [{ text: 'Constraint enforced' }, { text: 'Exactly' }, { text: 'Approximately  (Q_i ≈ a)' }],
-    [{ text: 'Coding effort' }, { text: 'Requires row/col deletion — harder to automate' }, { text: 'Simple K_{ii} update — easy to automate' }],
+    [{ text: 'Constraint enforced' }, { text: 'Exactly' }, { text: 'Approximately  (Qᵢ ≈ a)' }],
+    [{ text: 'Coding effort' }, { text: 'Requires row/col deletion — harder to automate' }, { text: 'Simple Kᵢᵢ update — easy to automate' }],
     [{ text: 'Numerical conditioning' }, { text: 'No conditioning penalty' }, { text: 'Large C → ill-conditioning risk' }],
-    [{ text: 'Recovery of reactions' }, { text: 'Uses deleted equations' }, { text: 'R_i = − C (Q_i − a)' }],
+    [{ text: 'Recovery of reactions' }, { text: 'Uses deleted equations' }, { text: 'Rᵢ = − C (Qᵢ − a)' }],
     [{ text: 'Best for' }, { text: 'Hand calculations, small numericals' }, { text: 'Big commercial codes with many BCs' }],
   ];
   s.addTable(rows, {
@@ -1637,31 +1616,11 @@ function slide_exam_questions() {
 // ================================================================
 function slide_formula_sheet() {
   const s = contentSlide('Module 1  —  One-Page Formula Sheet');
-  const cells = [
-    ['Bar stiffness',       'k = A E / L'],
-    ['Bar strain',          'ε  =  du/dx  =  (u₂ − u₁) / L'],
-    ['Shape functions',     'N₁ = (1 − ξ)/2,   N₂ = (1 + ξ)/2'],
-    ['Strain–displacement B','B = (1/L) [ −1   +1 ]'],
-    ['Element stiffness',   'k = ∫ Bᵀ D B dV  →  (AE/L)[1 −1; −1 1]'],
-    ['Hooke, 1-D',          'σ = E ε'],
-    ['Plane stress D',      'D = (E / (1 − ν²)) · [ 1  ν  0 ; ν  1  0 ; 0  0  (1−ν)/2 ]'],
-    ['Lamé constants',      'λ = Eν / ((1+ν)(1−2ν)),   μ = E / (2(1+ν))'],
-    ['Global system',       'K Q = F'],
-    ['Penalty modification','K_{ii} ← K_{ii} + C,   F_i ← F_i + C·a'],
-    ['Penalty reaction',    'R_i = − C ( Q_i − a )'],
-  ];
-  const rows = [[
-    { text: 'Concept', options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
-    { text: 'Formula', options: { bold: true, color: WHITE, fill: { color: NAVY }, align: 'center' } },
-  ]];
-  cells.forEach(([c, f]) => rows.push([
-    { text: c, options: { bold: true, color: MAROON, valign: 'middle' } },
-    { text: f, options: { color: BLACK, valign: 'middle' } },
-  ]));
-  s.addTable(rows, {
-    x: 0.5, y: 1.4, w: 12.4, colW: [4.4, 8.0],
-    fontFace: FONT, fontSize: 15, color: BLACK,
-    border: { pt: 0.6, color: NAVY }, valign: 'middle', autoPage: false,
+  // single rendered-image formula sheet — proper subscripts / fractions / integrals
+  s.addImage({
+    path: `${FIG}/eq_54_formula_sheet.png`,
+    x: 0.7, y: 1.3, w: 12.0, h: 5.7,
+    sizing: { type: 'contain', w: 12.0, h: 5.7 },
   });
   s.addNotes(
     'This is the “one-glance” page students should photograph and keep on their phones. Encourage them to write it out from memory the night before the exam.'
