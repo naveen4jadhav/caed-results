@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- strings.xml — all text shown in the app.
+     Keeping text here (not inside Java or layout files) makes it easy
+     to change wording or translate the app to Kannada, Hindi, etc. later. -->
+<resources>
+    <string name="app_name">Women Safety</string>
+
+    <!-- Home screen header -->
+    <string name="home_title">Women Safety</string>
+    <string name="home_subtitle">Help is just one tap away</string>
+
+    <!-- SOS button -->
+    <string name="sos">SOS</string>
+    <string name="sos_hint">Tap the SOS button in an emergency</string>
+    <string name="sos_button_description">SOS emergency button</string>
+
+    <!-- SOS confirmation dialog -->
+    <string name="sos_dialog_title">Send SOS alert?</string>
+    <string name="sos_dialog_message">Your emergency contacts will get an SMS with your current location.</string>
+    <string name="sos_dialog_send">Send alert</string>
+    <string name="sos_dialog_cancel">Cancel</string>
+    <string name="sos_sent_demo">SOS alert sent! (Real SMS sending will be added in Week 3)</string>
+
+    <!-- Quick action buttons -->
+    <string name="section_quick_actions">Quick actions</string>
+    <string name="btn_contacts">Emergency Contacts</string>
+    <string name="btn_live_location">Share Live Location</string>
+    <string name="btn_police_nearby">Nearby Police Stations</string>
+
+    <!-- %1$s = feature name, %2$d = week number -->
+    <string name="coming_soon">%1$s will be added in Week %2$d</string>
+
+    <!-- Helpline buttons -->
+    <string name="section_helplines">Helpline numbers (tap to call)</string>
+    <string name="helpline_112">112\nEmergency</string>
+    <string name="helpline_1091">1091\nWomen</string>
+    <string name="helpline_181">181\nHelpline</string>
+    <string name="no_dialer">No phone app found on this device</string>
+</resources>

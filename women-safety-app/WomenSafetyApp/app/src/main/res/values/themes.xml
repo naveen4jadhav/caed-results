@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- themes.xml — the overall look of the app.
+     We use the Material 3 light theme and make red our main colour. -->
+<resources>
+    <style name="Theme.WomenSafety" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/sos_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/sos_red_light</item>
+        <item name="colorOnPrimaryContainer">@color/sos_red_dark</item>
+        <!-- Used by the "tonal" helpline buttons -->
+        <item name="colorSecondaryContainer">@color/sos_red_light</item>
+        <item name="colorOnSecondaryContainer">@color/sos_red_dark</item>
+        <item name="android:windowBackground">@color/screen_bg</item>
+        <!-- Dark icons on the light status bar -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
