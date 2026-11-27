@@ -36,4 +36,46 @@
     <string name="helpline_1091">1091\nWomen</string>
     <string name="helpline_181">181\nHelpline</string>
     <string name="no_dialer">No phone app found on this device</string>
+
+    <!-- ===================== Added in Week 2 ===================== -->
+
+    <!-- Home screen: hint under the SOS button -->
+    <string name="sos_hint_no_contacts">Add at least one emergency contact before using SOS</string>
+    <plurals name="sos_hint_with_contacts">
+        <item quantity="one">Tap SOS in an emergency. %d contact will be alerted.</item>
+        <item quantity="other">Tap SOS in an emergency. %d contacts will be alerted.</item>
+    </plurals>
+    <string name="no_contacts_dialog_title">No emergency contacts</string>
+    <string name="no_contacts_dialog_message">Please add at least one trusted person. The SOS alert will be sent to them.</string>
+    <string name="add_contact_now">Add contact</string>
+
+    <!-- Contacts screen -->
+    <string name="title_contacts">Emergency Contacts</string>
+    <!-- %1$d = number saved, %2$d = maximum allowed -->
+    <string name="contact_count">Saved: %1$d of %2$d</string>
+    <string name="empty_contacts_title">No emergency contacts yet</string>
+    <string name="empty_contacts_message">Add family members or friends you trust. They will get your SOS alert.</string>
+    <string name="btn_add_contact">Add contact</string>
+    <string name="max_contacts_reached">Limit reached. The maximum is %d.</string>
+    <string name="delete_contact">Delete contact</string>
+    <string name="delete_dialog_title">Delete contact?</string>
+    <!-- %1$s = contact name -->
+    <string name="delete_dialog_message">%1$s will no longer get your SOS alerts.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="contact_deleted">Contact deleted</string>
+
+    <!-- Add / Edit contact screen -->
+    <string name="title_add_contact">Add Contact</string>
+    <string name="title_edit_contact">Edit Contact</string>
+    <string name="hint_name">Name</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="helper_phone">10-digit mobile number. Example: 9876543210</string>
+    <string name="btn_pick_contact">Pick from phone book</string>
+    <string name="or">or type the details</string>
+    <string name="btn_save">Save contact</string>
+    <string name="error_name_empty">Please enter a name</string>
+    <string name="error_phone_invalid">Please enter a valid phone number (10 to 13 digits)</string>
+    <string name="contact_saved">Contact saved</string>
+    <string name="no_contacts_app">No contacts app found on this device</string>
 </resources>

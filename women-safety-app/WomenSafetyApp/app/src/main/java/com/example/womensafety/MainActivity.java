@@ -4,27 +4,30 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.core.content.ContextCompat;
 
+import com.example.womensafety.data.AppDatabase;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
  * MainActivity — the HOME screen of the Women Safety app.
  *
- * WEEK 1 — what this screen does:
+ * What this screen does:
  *   1. Shows a big SOS button. Pressing it asks "Send SOS alert?".
  *      (The real SMS sending will be added in Week 3.)
- *   2. Shows three quick action buttons. For now they show a
- *      "coming soon" message. (Built in Weeks 2 and 4.)
- *   3. Shows helpline buttons (112, 1091, 181). These ALREADY WORK:
- *      they open the phone dialer with the number filled in.
+ *      WEEK 2: if no contacts are saved yet, it asks the user to add one first.
+ *   2. Shows three quick action buttons.
+ *      WEEK 2: "Emergency Contacts" now opens the contacts screen.
+ *      The other two are built in Week 4.
+ *   3. Shows helpline buttons (112, 1091, 181). They open the phone
+ *      dialer with the number filled in.
+ *   4. WEEK 2: Shows how many contacts will get the SOS alert.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -41,6 +44,10 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCall112;
     private MaterialButton btnCall1091;
     private MaterialButton btnCall181;
+    private TextView tvSosHint;
+
+    /** How many emergency contacts are saved. Kept up to date by watchContactCount(). */
+    private int contactCount = 0;
 
     /**
      * onCreate() is called by Android when this screen is first created.
@@ -57,7 +64,8 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         // Add padding so our content is not hidden behind the system bars.
-        applySystemBarPadding();
+        // (Week 2: this code moved to InsetsUtil so every screen can use it.)
+        InsetsUtil.applySystemBarPadding(findViewById(R.id.main));
 
         // Connect Java variables to the buttons in the layout.
         findViews();
@@ -66,18 +74,9 @@ public class MainActivity extends AppCompatActivity {
         setupSosButton();
         setupQuickActionButtons();
         setupHelplineButtons();
-    }
 
-    /**
-     * Adds padding at the top and bottom of the screen equal to the size of the
-     * status bar and navigation bar, so no button goes under them.
-     */
-    private void applySystemBarPadding() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        // Week 2: keep the hint under the SOS button up to date.
+        watchContactCount();
     }
 
     /**
@@ -92,6 +91,7 @@ public class MainActivity extends AppCompatActivity {
         btnCall112 = findViewById(R.id.btnCall112);
         btnCall1091 = findViewById(R.id.btnCall1091);
         btnCall181 = findViewById(R.id.btnCall181);
+        tvSosHint = findViewById(R.id.tvSosHint);
     }
 
     // =====================================================================
@@ -108,6 +108,11 @@ public class MainActivity extends AppCompatActivity {
      * being sent by mistake (for example, if the phone is touched in a pocket).
      */
     private void showSosConfirmation() {
+        // Week 2: there is no one to alert if no contacts are saved.
+        if (contactCount == 0) {
+            showNoContactsDialog();
+            return;
+        }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.sos_dialog_title)
                 .setMessage(R.string.sos_dialog_message)
@@ -127,19 +132,59 @@ public class MainActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.sos_sent_demo, Toast.LENGTH_LONG).show();
     }
 
+    /** Week 2: asks the user to add a contact, with a button that opens the contacts screen. */
+    private void showNoContactsDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.no_contacts_dialog_title)
+                .setMessage(R.string.no_contacts_dialog_message)
+                .setPositiveButton(R.string.add_contact_now, (dialog, which) -> openContactsScreen())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Week 2: watches the number of saved contacts in the database.
+     * This runs now, and again whenever a contact is added or deleted,
+     * even while the user is on another screen.
+     */
+    private void watchContactCount() {
+        AppDatabase.getInstance(this).contactDao().getContactCount().observe(this, count -> {
+            contactCount = (count == null) ? 0 : count;
+            updateSosHint();
+        });
+    }
+
+    /** Shows a red warning if there are no contacts, or how many will be alerted. */
+    private void updateSosHint() {
+        if (contactCount == 0) {
+            tvSosHint.setText(R.string.sos_hint_no_contacts);
+            tvSosHint.setTextColor(ContextCompat.getColor(this, R.color.sos_red));
+        } else {
+            // getQuantityString picks "1 contact" or "2 contacts" from the plurals resource.
+            tvSosHint.setText(getResources().getQuantityString(
+                    R.plurals.sos_hint_with_contacts, contactCount, contactCount));
+            tvSosHint.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        }
+    }
+
     // =====================================================================
     // 2. QUICK ACTION BUTTONS
     // =====================================================================
 
     private void setupQuickActionButtons() {
-        // TODO (Week 2): open the Emergency Contacts screen.
-        btnContacts.setOnClickListener(v -> showComingSoon(R.string.btn_contacts, 2));
+        // Week 2: open the Emergency Contacts screen.
+        btnContacts.setOnClickListener(v -> openContactsScreen());
 
         // TODO (Week 4): start live location sharing.
         btnLiveLocation.setOnClickListener(v -> showComingSoon(R.string.btn_live_location, 4));
 
         // TODO (Week 4): show nearby police stations on the map.
         btnPoliceNearby.setOnClickListener(v -> showComingSoon(R.string.btn_police_nearby, 4));
+    }
+
+    /** Opens ContactsActivity. An Intent says "go from THIS screen to THAT screen". */
+    private void openContactsScreen() {
+        startActivity(new Intent(this, ContactsActivity.class));
     }
 
     /**

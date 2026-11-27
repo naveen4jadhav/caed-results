@@ -2,8 +2,8 @@
 <!--
     AndroidManifest.xml — the "identity card" of the app.
     It tells Android the app's name, icon, theme and list of screens (activities).
-    In Week 1 we need NO permissions, because opening the phone dialer
-    (ACTION_DIAL) does not need any permission.
+    In Weeks 1 and 2 we need NO permissions: opening the phone dialer
+    (ACTION_DIAL) and picking one number from the phone book do not need any.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -24,6 +24,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Week 2: the two new screens. Every screen MUST be listed here,
+             or the app will crash when it tries to open it.
+             parentActivityName = the screen that the back arrow returns to. -->
+        <activity
+            android:name=".ContactsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".AddContactActivity"
+            android:exported="false"
+            android:parentActivityName=".ContactsActivity"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 
