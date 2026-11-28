@@ -44,6 +44,10 @@ dependencies {
     // LiveData: lets the screen update itself when the data changes
     implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
 
+    // ---- Added in Week 3 ----
+    // Google Play services Location: finds the phone's current location
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+
     // JUnit: for automatic tests that run on the computer (app/src/test)
     testImplementation 'junit:junit:4.13.2'
 }

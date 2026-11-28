@@ -43,6 +43,49 @@
             android:textColor="@color/text_secondary"
             android:textSize="16sp" />
 
+        <!-- ========== WEEK 3: PERMISSION CARD ==========
+             Shown only when SMS or location permission is missing (see MainActivity). -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardPermissions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/sos_red_light"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/permission_card_title"
+                    android:textColor="@color/sos_red_dark"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/permission_card_message"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAllowPermissions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_allow" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- ========== 2. SOS BUTTON ========== -->
         <!-- A MaterialButton that is 200dp x 200dp with corner radius 100dp
              becomes a perfect circle. -->
@@ -72,9 +115,23 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
+            android:gravity="center"
             android:text="@string/sos_hint"
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
+
+        <!-- WEEK 3: the result of the last SOS (hidden until an SOS is sent) -->
+        <TextView
+            android:id="@+id/tvSosStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_status_box"
+            android:gravity="center"
+            android:padding="12dp"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
         <!-- ========== 3. QUICK ACTIONS ========== -->
         <TextView

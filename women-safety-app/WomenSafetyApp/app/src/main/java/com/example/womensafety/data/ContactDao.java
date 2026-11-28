@@ -43,6 +43,13 @@ public interface ContactDao {
     @Query("SELECT * FROM contacts WHERE id = :contactId")
     LiveData<Contact> getContactById(int contactId);
 
+    /**
+     * Week 3: gets all contacts as a plain list (not LiveData).
+     * Used when sending the SOS. It MUST be called on a background thread.
+     */
+    @Query("SELECT * FROM contacts ORDER BY name COLLATE NOCASE ASC")
+    List<Contact> getAllContactsNow();
+
     /** Counts how many contacts are saved (shown on the Home screen). */
     @Query("SELECT COUNT(*) FROM contacts")
     LiveData<Integer> getContactCount();

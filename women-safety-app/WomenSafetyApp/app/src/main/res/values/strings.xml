@@ -19,8 +19,7 @@
     <string name="sos_dialog_message">Your emergency contacts will get an SMS with your current location.</string>
     <string name="sos_dialog_send">Send alert</string>
     <string name="sos_dialog_cancel">Cancel</string>
-    <string name="sos_sent_demo">SOS alert sent! (Real SMS sending will be added in Week 3)</string>
-
+    
     <!-- Quick action buttons -->
     <string name="section_quick_actions">Quick actions</string>
     <string name="btn_contacts">Emergency Contacts</string>
@@ -78,4 +77,27 @@
     <string name="error_phone_invalid">Please enter a valid phone number (10 to 13 digits)</string>
     <string name="contact_saved">Contact saved</string>
     <string name="no_contacts_app">No contacts app found on this device</string>
+
+    <!-- ===================== Added in Week 3 ===================== -->
+
+    <!-- Permission card on the Home screen -->
+    <string name="permission_card_title">SOS needs your permission</string>
+    <string name="permission_card_message">Allow the app to send SMS and use your location, so your SOS alert reaches your contacts with your exact location.</string>
+    <string name="btn_allow">Allow</string>
+
+    <!-- While the SOS is running -->
+    <string name="sos_getting_location">Getting your location…</string>
+    <string name="sos_sending">Sending SOS messages…</string>
+
+    <!-- After the SOS. %1$s = time, %2$d = sent, %3$d = total -->
+    <string name="sos_status_sent">Last SOS at %1$s. Messages sent: %2$d of %3$d.</string>
+    <string name="sos_status_with_location">Your location was included.</string>
+    <string name="sos_status_no_location">Your location was NOT included. Turn on Location in the phone settings.</string>
+    <string name="sos_status_failed">SOS could not be sent. Check your SIM card and SMS balance, and call 112.</string>
+
+    <!-- When the SMS permission is refused -->
+    <string name="sms_permission_title">SMS permission needed</string>
+    <string name="sms_permission_message">Without the SMS permission, the app cannot send your SOS alert. You can allow it in Settings. You can still call 112 now.</string>
+    <string name="btn_open_settings">Open settings</string>
+    <string name="btn_call_112">Call 112</string>
 </resources>

@@ -1,33 +1,48 @@
 package com.example.womensafety;
 
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.text.format.DateFormat;
+import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.womensafety.data.AppDatabase;
+import com.example.womensafety.sos.LocationHelper;
+import com.example.womensafety.sos.SosManager;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.Date;
 
 /**
  * MainActivity — the HOME screen of the Women Safety app.
  *
  * What this screen does:
  *   1. Shows a big SOS button. Pressing it asks "Send SOS alert?".
- *      (The real SMS sending will be added in Week 3.)
  *      WEEK 2: if no contacts are saved yet, it asks the user to add one first.
+ *      WEEK 3: the REAL SOS: get the location, SMS every contact, open the dialer with 112.
  *   2. Shows three quick action buttons.
- *      WEEK 2: "Emergency Contacts" now opens the contacts screen.
+ *      WEEK 2: "Emergency Contacts" opens the contacts screen.
  *      The other two are built in Week 4.
  *   3. Shows helpline buttons (112, 1091, 181). They open the phone
  *      dialer with the number filled in.
  *   4. WEEK 2: Shows how many contacts will get the SOS alert.
+ *   5. WEEK 3: Shows a card asking for permissions, and the result of the last SOS.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -36,7 +51,14 @@ public class MainActivity extends AppCompatActivity {
     private static final String NUMBER_WOMEN_HELPLINE_POLICE = "1091";
     private static final String NUMBER_WOMEN_HELPLINE = "181";
 
-    // ---- Buttons on the screen (connected to the layout in findViews()) ----
+    /** Week 3: the permissions the SOS needs. We ask for all of them together. */
+    private static final String[] SOS_PERMISSIONS = {
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+    };
+
+    // ---- Views on the screen (connected to the layout in findViews()) ----
     private MaterialButton btnSos;
     private MaterialButton btnContacts;
     private MaterialButton btnLiveLocation;
@@ -45,9 +67,30 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnCall1091;
     private MaterialButton btnCall181;
     private TextView tvSosHint;
+    private TextView tvSosStatus;
+    private MaterialCardView cardPermissions;
+    private MaterialButton btnAllowPermissions;
 
     /** How many emergency contacts are saved. Kept up to date by watchContactCount(). */
     private int contactCount = 0;
+
+    // ---- Week 3 helpers ----
+    private LocationHelper locationHelper;
+    private SosManager sosManager;
+
+    /** True while an SOS is being sent (so the button can't start a second one). */
+    private boolean sosInProgress = false;
+
+    /** True if we asked for permissions BECAUSE the user pressed SOS (so we continue after). */
+    private boolean sosWaitingForPermission = false;
+
+    /**
+     * Week 3: shows Android's permission pop-up(s) and gives us the answers.
+     * It must be created here, before the screen starts.
+     */
+    private final ActivityResultLauncher<String[]> permissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    answers -> onPermissionAnswers());
 
     /**
      * onCreate() is called by Android when this screen is first created.
@@ -67,16 +110,31 @@ public class MainActivity extends AppCompatActivity {
         // (Week 2: this code moved to InsetsUtil so every screen can use it.)
         InsetsUtil.applySystemBarPadding(findViewById(R.id.main));
 
-        // Connect Java variables to the buttons in the layout.
+        // Connect Java variables to the views in the layout.
         findViews();
+
+        // Week 3: create the helpers that find the location and send the SMS.
+        locationHelper = new LocationHelper(this);
+        sosManager = new SosManager(this);
 
         // Tell each button what to do when it is tapped.
         setupSosButton();
         setupQuickActionButtons();
         setupHelplineButtons();
+        btnAllowPermissions.setOnClickListener(v -> askForSosPermissions(false));
 
         // Week 2: keep the hint under the SOS button up to date.
         watchContactCount();
+    }
+
+    /**
+     * onResume() runs every time this screen comes to the front again,
+     * for example after the user comes back from the phone's Settings app.
+     */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updatePermissionCard();
     }
 
     /**
@@ -92,6 +150,9 @@ public class MainActivity extends AppCompatActivity {
         btnCall1091 = findViewById(R.id.btnCall1091);
         btnCall181 = findViewById(R.id.btnCall181);
         tvSosHint = findViewById(R.id.tvSosHint);
+        tvSosStatus = findViewById(R.id.tvSosStatus);
+        cardPermissions = findViewById(R.id.cardPermissions);
+        btnAllowPermissions = findViewById(R.id.btnAllowPermissions);
     }
 
     // =====================================================================
@@ -108,6 +169,9 @@ public class MainActivity extends AppCompatActivity {
      * being sent by mistake (for example, if the phone is touched in a pocket).
      */
     private void showSosConfirmation() {
+        if (sosInProgress) {
+            return; // an SOS is already being sent
+        }
         // Week 2: there is no one to alert if no contacts are saved.
         if (contactCount == 0) {
             showNoContactsDialog();
@@ -116,20 +180,76 @@ public class MainActivity extends AppCompatActivity {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.sos_dialog_title)
                 .setMessage(R.string.sos_dialog_message)
-                .setPositiveButton(R.string.sos_dialog_send, (dialog, which) -> sendSosAlert())
+                .setPositiveButton(R.string.sos_dialog_send, (dialog, which) -> startSos())
                 .setNegativeButton(R.string.sos_dialog_cancel, null) // null = just close
                 .show();
     }
 
     /**
-     * Sends the SOS alert.
-     *
-     * WEEK 1: only shows a message (Toast) so we can test the button.
-     * TODO (Week 3): get the location, then send an SMS to every
-     *                saved emergency contact, then call 112.
+     * Week 3: the user confirmed the SOS.
+     * First make sure we have permission, then send.
      */
-    private void sendSosAlert() {
-        Toast.makeText(this, R.string.sos_sent_demo, Toast.LENGTH_LONG).show();
+    private void startSos() {
+        if (hasSmsPermission() && LocationHelper.hasLocationPermission(this)) {
+            sendSosNow();
+        } else {
+            // Ask first. onPermissionAnswers() will continue the SOS.
+            askForSosPermissions(true);
+        }
+    }
+
+    /**
+     * Week 3: the real SOS, in three steps:
+     *   1. find the location (this takes a few seconds),
+     *   2. send the SMS to every contact (SosManager),
+     *   3. show the result and open the dialer with 112.
+     */
+    private void sendSosNow() {
+        setSosInProgress(true);
+        tvSosHint.setText(R.string.sos_getting_location);
+
+        // Step 1. The answer comes back LATER, in the lambda below (a "callback").
+        locationHelper.getCurrentLocation(location -> {
+            tvSosHint.setText(R.string.sos_sending);
+
+            // Step 2. Even if location is null, we still send the SOS.
+            sosManager.sendSos(location, result -> {
+                // Step 3. Back on the main thread with the result.
+                setSosInProgress(false);
+                updateSosHint();
+                showSosResult(result, location);
+                openDialer(NUMBER_EMERGENCY);
+            });
+        });
+    }
+
+    /** Disables the SOS button while sending, so it can't be pressed twice. */
+    private void setSosInProgress(boolean inProgress) {
+        sosInProgress = inProgress;
+        btnSos.setEnabled(!inProgress);
+        btnSos.setAlpha(inProgress ? 0.6f : 1f); // look "faded" while busy
+    }
+
+    /** Week 3: shows what happened in the box under the SOS button. */
+    private void showSosResult(SosManager.SosResult result, @Nullable Location location) {
+        String time = DateFormat.getTimeFormat(this).format(new Date()); // for example "10:42"
+
+        String text;
+        int colour;
+        if (result.sentCount == 0) {
+            text = getString(R.string.sos_status_failed);
+            colour = R.color.sos_red;
+        } else {
+            text = getString(R.string.sos_status_sent, time, result.sentCount, result.totalContacts)
+                    + "\n"
+                    + getString(location != null
+                    ? R.string.sos_status_with_location
+                    : R.string.sos_status_no_location);
+            colour = R.color.text_primary;
+        }
+        tvSosStatus.setText(text);
+        tvSosStatus.setTextColor(ContextCompat.getColor(this, colour));
+        tvSosStatus.setVisibility(View.VISIBLE);
     }
 
     /** Week 2: asks the user to add a contact, with a button that opens the contacts screen. */
@@ -150,7 +270,9 @@ public class MainActivity extends AppCompatActivity {
     private void watchContactCount() {
         AppDatabase.getInstance(this).contactDao().getContactCount().observe(this, count -> {
             contactCount = (count == null) ? 0 : count;
-            updateSosHint();
+            if (!sosInProgress) {
+                updateSosHint();
+            }
         });
     }
 
@@ -168,7 +290,76 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // =====================================================================
-    // 2. QUICK ACTION BUTTONS
+    // 2. PERMISSIONS (Week 3)
+    // =====================================================================
+
+    private boolean hasSmsPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Shows the permission card only if a permission is still missing. */
+    private void updatePermissionCard() {
+        boolean allGranted = hasSmsPermission() && LocationHelper.hasLocationPermission(this);
+        cardPermissions.setVisibility(allGranted ? View.GONE : View.VISIBLE);
+    }
+
+    /**
+     * Shows Android's permission pop-ups.
+     *
+     * @param continueSosAfter true if the user pressed SOS, so the SOS should
+     *                         continue as soon as the user answers.
+     */
+    private void askForSosPermissions(boolean continueSosAfter) {
+        sosWaitingForPermission = continueSosAfter;
+        permissionLauncher.launch(SOS_PERMISSIONS);
+    }
+
+    /** Called when the user has answered the permission pop-ups. */
+    private void onPermissionAnswers() {
+        updatePermissionCard();
+
+        if (!sosWaitingForPermission) {
+            return; // the user only tapped "Allow" on the card
+        }
+        sosWaitingForPermission = false;
+
+        if (hasSmsPermission()) {
+            // SMS is allowed: send now. (If location was refused, the SOS is
+            // sent without the location link. That is still very useful.)
+            sendSosNow();
+        } else {
+            showSmsPermissionNeededDialog();
+        }
+    }
+
+    /**
+     * The SOS can't work without SMS. Explain, and offer two ways forward:
+     * open the app's Settings page, or call 112 straight away.
+     */
+    private void showSmsPermissionNeededDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sms_permission_title)
+                .setMessage(R.string.sms_permission_message)
+                .setPositiveButton(R.string.btn_open_settings, (dialog, which) -> openAppSettings())
+                .setNeutralButton(R.string.btn_call_112, (dialog, which) -> openDialer(NUMBER_EMERGENCY))
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Opens this app's page in the phone's Settings, where the user can switch
+     * permissions on. This is needed if the user chose "Don't allow" twice:
+     * after that, Android does not show the pop-up any more.
+     */
+    private void openAppSettings() {
+        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        intent.setData(Uri.fromParts("package", getPackageName(), null));
+        startActivity(intent);
+    }
+
+    // =====================================================================
+    // 3. QUICK ACTION BUTTONS
     // =====================================================================
 
     private void setupQuickActionButtons() {
@@ -200,7 +391,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // =====================================================================
-    // 3. HELPLINE BUTTONS
+    // 4. HELPLINE BUTTONS
     // =====================================================================
 
     private void setupHelplineButtons() {
@@ -214,8 +405,11 @@ public class MainActivity extends AppCompatActivity {
      * The user only has to press the green call button.
      *
      * ACTION_DIAL does NOT need any permission, because the user makes
-     * the final decision to call. (In Week 3 we will use ACTION_CALL,
-     * which calls directly and needs the CALL_PHONE permission.)
+     * the final decision to call.
+     *
+     * Week 3 note: Android does NOT let apps call emergency numbers like 112
+     * directly (ACTION_CALL). This protects against apps making false emergency
+     * calls. So after an SOS we open the dialer with 112 ready: one tap to call.
      */
     private void openDialer(String phoneNumber) {
         Intent intent = new Intent(Intent.ACTION_DIAL);

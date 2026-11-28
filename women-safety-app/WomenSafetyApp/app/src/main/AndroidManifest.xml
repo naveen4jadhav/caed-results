@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     AndroidManifest.xml — the "identity card" of the app.
-    It tells Android the app's name, icon, theme and list of screens (activities).
-    In Weeks 1 and 2 we need NO permissions: opening the phone dialer
-    (ACTION_DIAL) and picking one number from the phone book do not need any.
+    It tells Android the app's name, icon, theme, list of screens (activities)
+    and the permissions the app needs.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ===== Week 3: permissions for the real SOS =====
+         These are "dangerous" permissions: listing them here is not enough.
+         The app must ALSO ask the user while it is running (MainActivity does this). -->
+
+    <!-- To send the SOS text message to the emergency contacts -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- To find the phone's location. FINE = exact (GPS), COARSE = approximate.
+         Since Android 12 we must ask for both together; the user can pick either. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- required="false": the app can still be installed on devices without a
+         SIM card or GPS (for example, some tablets). The SOS code handles this. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
 
     <application
         android:allowBackup="true"
