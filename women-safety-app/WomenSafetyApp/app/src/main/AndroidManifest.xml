@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AndroidManifest.xml — the "identity card" of the app.
+    It tells Android the app's name, icon, theme, list of screens (activities)
+    and the permissions the app needs.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ===== Week 3: permissions for the real SOS =====
+         These are "dangerous" permissions: listing them here is not enough.
+         The app must ALSO ask the user while it is running (MainActivity does this). -->
+
+    <!-- To send the SOS text message to the emergency contacts -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- To find the phone's location. FINE = exact (GPS), COARSE = approximate.
+         Since Android 12 we must ask for both together; the user can pick either. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- ===== Week 4 ===== -->
+    <!-- To search for nearby police stations on the internet (OpenStreetMap).
+         INTERNET is a "normal" permission: no pop-up is needed. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To keep sharing the live location while the app is closed.
+         A "foreground service" must show a notification, so the user always knows. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 13+: permission to show that notification (asked at runtime) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ===== Week 5 ===== -->
+    <!-- To vibrate when a shake is noticed. A "normal" permission: no pop-up. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- required="false": the app can still be installed on devices without a
+         SIM card or GPS (for example, some tablets). The SOS code handles this. -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WomenSafety">
+
+        <!-- MainActivity is the first screen. The intent-filter below
+             makes it appear in the phone's app list (launcher). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Week 2: the two new screens. Every screen MUST be listed here,
+             or the app will crash when it tries to open it.
+             parentActivityName = the screen that the back arrow returns to. -->
+        <activity
+            android:name=".ContactsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".AddContactActivity"
+            android:exported="false"
+            android:parentActivityName=".ContactsActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Week 4: the Nearby Police Stations screen -->
+        <activity
+            android:name=".police.PoliceStationsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Week 4: the service that shares the live location in the background.
+             foregroundServiceType="location" tells Android it uses the location. -->
+        <service
+            android:name=".live.LocationSharingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+    </application>
+
+</manifest>

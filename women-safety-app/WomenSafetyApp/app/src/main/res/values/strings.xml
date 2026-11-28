@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- strings.xml — all text shown in the app.
+     Keeping text here (not inside Java or layout files) makes it easy
+     to change wording or translate the app to Kannada, Hindi, etc. later. -->
+<resources>
+    <string name="app_name">Women Safety</string>
+
+    <!-- Home screen header -->
+    <string name="home_title">Women Safety</string>
+    <string name="home_subtitle">Help is just one tap away</string>
+
+    <!-- SOS button -->
+    <string name="sos">SOS</string>
+    <string name="sos_hint">Tap the SOS button in an emergency</string>
+    <string name="sos_button_description">SOS emergency button</string>
+
+    <!-- SOS confirmation dialog -->
+    <string name="sos_dialog_title">Send SOS alert?</string>
+    <string name="sos_dialog_message">Your emergency contacts will get an SMS with your current location.</string>
+    <string name="sos_dialog_send">Send alert</string>
+    <string name="sos_dialog_cancel">Cancel</string>
+    
+    <!-- Quick action buttons -->
+    <string name="section_quick_actions">Quick actions</string>
+    <string name="btn_contacts">Emergency Contacts</string>
+    <string name="btn_live_location">Share Live Location</string>
+    <string name="btn_police_nearby">Nearby Police Stations</string>
+
+    <!-- Helpline buttons -->
+    <string name="section_helplines">Helpline numbers (tap to call)</string>
+    <string name="helpline_112">112\nEmergency</string>
+    <string name="helpline_1091">1091\nWomen</string>
+    <string name="helpline_181">181\nHelpline</string>
+    <string name="no_dialer">No phone app found on this device</string>
+
+    <!-- ===================== Added in Week 2 ===================== -->
+
+    <!-- Home screen: hint under the SOS button -->
+    <string name="sos_hint_no_contacts">Add at least one emergency contact before using SOS</string>
+    <plurals name="sos_hint_with_contacts">
+        <item quantity="one">Tap SOS in an emergency. %d contact will be alerted.</item>
+        <item quantity="other">Tap SOS in an emergency. %d contacts will be alerted.</item>
+    </plurals>
+    <string name="no_contacts_dialog_title">No emergency contacts</string>
+    <string name="no_contacts_dialog_message">Please add at least one trusted person. The SOS alert will be sent to them.</string>
+    <string name="add_contact_now">Add contact</string>
+
+    <!-- Contacts screen -->
+    <string name="title_contacts">Emergency Contacts</string>
+    <!-- %1$d = number saved, %2$d = maximum allowed -->
+    <string name="contact_count">Saved: %1$d of %2$d</string>
+    <string name="empty_contacts_title">No emergency contacts yet</string>
+    <string name="empty_contacts_message">Add family members or friends you trust. They will get your SOS alert.</string>
+    <string name="btn_add_contact">Add contact</string>
+    <string name="max_contacts_reached">Limit reached. The maximum is %d.</string>
+    <string name="delete_contact">Delete contact</string>
+    <string name="delete_dialog_title">Delete contact?</string>
+    <!-- %1$s = contact name -->
+    <string name="delete_dialog_message">%1$s will no longer get your SOS alerts.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="contact_deleted">Contact deleted</string>
+
+    <!-- Add / Edit contact screen -->
+    <string name="title_add_contact">Add Contact</string>
+    <string name="title_edit_contact">Edit Contact</string>
+    <string name="hint_name">Name</string>
+    <string name="hint_phone">Phone number</string>
+    <string name="helper_phone">10-digit mobile number. Example: 9876543210</string>
+    <string name="btn_pick_contact">Pick from phone book</string>
+    <string name="or">or type the details</string>
+    <string name="btn_save">Save contact</string>
+    <string name="error_name_empty">Please enter a name</string>
+    <string name="error_phone_invalid">Please enter a valid phone number (10 to 13 digits)</string>
+    <string name="contact_saved">Contact saved</string>
+    <string name="no_contacts_app">No contacts app found on this device</string>
+
+    <!-- ===================== Added in Week 3 ===================== -->
+
+    <!-- Permission card on the Home screen -->
+    <string name="permission_card_title">SOS needs your permission</string>
+    <string name="permission_card_message">Allow the app to send SMS and use your location, so your SOS alert reaches your contacts with your exact location.</string>
+    <string name="btn_allow">Allow</string>
+
+    <!-- While the SOS is running -->
+    <string name="sos_getting_location">Getting your location…</string>
+    <string name="sos_sending">Sending SOS messages…</string>
+
+    <!-- After the SOS. %1$s = time, %2$d = sent, %3$d = total -->
+    <string name="sos_status_sent">Last SOS at %1$s. Messages sent: %2$d of %3$d.</string>
+    <string name="sos_status_with_location">Your location was included.</string>
+    <string name="sos_status_no_location">Your location was NOT included. Turn on Location in the phone settings.</string>
+    <string name="sos_status_failed">SOS could not be sent. Check your SIM card and SMS balance, and call 112.</string>
+
+    <!-- When the SMS permission is refused -->
+    <string name="sms_permission_title">SMS permission needed</string>
+    <string name="sms_permission_message">Without the SMS permission, the app cannot send your SOS alert. You can allow it in Settings. You can still call 112 now.</string>
+    <string name="btn_open_settings">Open settings</string>
+    <string name="btn_call_112">Call 112</string>
+
+    <!-- ===================== Added in Week 4 ===================== -->
+
+    <!-- Nearby Police Stations screen -->
+    <string name="title_police_stations">Nearby Police Stations</string>
+    <string name="btn_open_google_maps">Open in Google Maps</string>
+    <string name="btn_directions">Directions</string>
+    <string name="btn_call">Call</string>
+    <!-- %1$s = distance, for example "1.2 km" -->
+    <string name="station_distance">%1$s away</string>
+    <string name="police_searching">Searching for police stations within 10 km…</string>
+    <plurals name="police_found">
+        <item quantity="one">%d police station found within 10 km</item>
+        <item quantity="other">%d police stations found within 10 km</item>
+    </plurals>
+    <string name="police_none_found">No police stations found in OpenStreetMap within 10 km. Use Open in Google Maps above.</string>
+    <string name="police_search_failed">Could not search. Check your internet, or use Open in Google Maps above.</string>
+    <string name="police_no_location">Your location could not be found. Turn on Location, or use Open in Google Maps above.</string>
+    <string name="police_no_permission">Location permission is needed to find stations near you. You can still use Open in Google Maps above.</string>
+    <string name="osm_credit">Police station data © OpenStreetMap contributors</string>
+    <string name="no_app_found">No app found to open this</string>
+
+    <!-- Live location sharing -->
+    <string name="btn_live_location_stop">Stop Live Location</string>
+    <string name="live_dialog_title">Share live location for…</string>
+    <string-array name="live_durations">
+        <item>30 minutes (about 4 SMS per contact)</item>
+        <item>1 hour (about 7 SMS per contact)</item>
+        <item>2 hours (about 13 SMS per contact)</item>
+    </string-array>
+    <string name="live_started">Live location sharing started. Your contacts get an update every 10 minutes.</string>
+    <string name="live_stop_dialog_title">Stop sharing live location?</string>
+    <string name="live_stop_dialog_message">Your contacts will get one last SMS saying that you stopped sharing.</string>
+    <string name="live_stop">Stop sharing</string>
+    <string name="live_permission_title">Permission needed</string>
+    <string name="live_permission_message">Live location needs the SMS and location permissions. You can allow them in Settings.</string>
+    <string name="live_channel_name">Live location sharing</string>
+    <string name="live_notification_title">Sharing your live location</string>
+    <!-- %1$s = end time, for example "11:42 PM" -->
+    <string name="live_notification_text">Your contacts get your location every 10 minutes until %1$s.</string>
+
+    <!-- ===================== Added in Week 5 ===================== -->
+
+    <!-- Shake to SOS -->
+    <string name="shake_switch">Shake the phone 3 times to start SOS</string>
+    <string name="shake_not_available">This phone has no motion sensor, so shake to SOS can\'t work.</string>
+    <string name="shake_dialog_title">Shake detected</string>
+    <!-- %1$d = seconds left -->
+    <plurals name="shake_countdown">
+        <item quantity="one">Sending SOS in %d second. Tap Cancel if this was a mistake.</item>
+        <item quantity="other">Sending SOS in %d seconds. Tap Cancel if this was a mistake.</item>
+    </plurals>
+    <string name="send_now">Send now</string>
+
+    <!-- Siren -->
+    <string name="btn_siren">Play Loud Siren</string>
+    <string name="btn_siren_stop">Stop Siren</string>
+</resources>
