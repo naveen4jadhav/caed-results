@@ -137,4 +137,21 @@
     <string name="live_notification_title">Sharing your live location</string>
     <!-- %1$s = end time, for example "11:42 PM" -->
     <string name="live_notification_text">Your contacts get your location every 10 minutes until %1$s.</string>
+
+    <!-- ===================== Added in Week 5 ===================== -->
+
+    <!-- Shake to SOS -->
+    <string name="shake_switch">Shake the phone 3 times to start SOS</string>
+    <string name="shake_not_available">This phone has no motion sensor, so shake to SOS can\'t work.</string>
+    <string name="shake_dialog_title">Shake detected</string>
+    <!-- %1$d = seconds left -->
+    <plurals name="shake_countdown">
+        <item quantity="one">Sending SOS in %d second. Tap Cancel if this was a mistake.</item>
+        <item quantity="other">Sending SOS in %d seconds. Tap Cancel if this was a mistake.</item>
+    </plurals>
+    <string name="send_now">Send now</string>
+
+    <!-- Siren -->
+    <string name="btn_siren">Play Loud Siren</string>
+    <string name="btn_siren_stop">Stop Siren</string>
 </resources>

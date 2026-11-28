@@ -2,12 +2,18 @@ package com.example.womensafety;
 
 import android.Manifest;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -18,10 +24,13 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.womensafety.data.AppDatabase;
+import com.example.womensafety.extras.ShakeSensor;
+import com.example.womensafety.extras.SirenPlayer;
 import com.example.womensafety.live.LocationSharingService;
 import com.example.womensafety.police.PoliceStationsActivity;
 import com.example.womensafety.sos.LocationHelper;
@@ -29,6 +38,7 @@ import com.example.womensafety.sos.SosManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.Date;
 
@@ -47,6 +57,8 @@ import java.util.Date;
  *      dialer with the number filled in.
  *   4. WEEK 2: Shows how many contacts will get the SOS alert.
  *   5. WEEK 3: Shows a card asking for permissions, and the result of the last SOS.
+ *   6. WEEK 5: Shake the phone 3 times -> 5-second countdown -> SOS.
+ *              A "Play Loud Siren" button.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -74,6 +86,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvSosStatus;
     private MaterialCardView cardPermissions;
     private MaterialButton btnAllowPermissions;
+    private MaterialButton btnSiren;
+    private MaterialSwitch switchShake;
 
     /** How many emergency contacts are saved. Kept up to date by watchContactCount(). */
     private int contactCount = 0;
@@ -95,6 +109,23 @@ public class MainActivity extends AppCompatActivity {
     private boolean liveSharing = false;
     /** The number of minutes the user chose, waiting for the permission answers. */
     private int chosenLiveMinutes = 60;
+
+    // ---- Week 5: shake to SOS and siren ----
+    /** The file where small settings are saved, and the key for the shake setting. */
+    private static final String PREFS_NAME = "settings";
+    private static final String KEY_SHAKE_ENABLED = "shake_enabled";
+    /** How long the user has to cancel an SOS started by shaking. */
+    private static final long SHAKE_COUNTDOWN_MILLIS = 5_000;
+
+    private SharedPreferences prefs;
+    private ShakeSensor shakeSensor;
+    private SirenPlayer sirenPlayer;
+    /** The countdown pop-up while it is showing (null otherwise). */
+    @Nullable
+    private AlertDialog countdownDialog;
+    /** The countdown timer while it is running (null otherwise). */
+    @Nullable
+    private CountDownTimer countdownTimer;
 
     /**
      * Week 3: shows Android's permission pop-up(s) and gives us the answers.
@@ -149,6 +180,9 @@ public class MainActivity extends AppCompatActivity {
             btnLiveLocation.setText(liveSharing
                     ? R.string.btn_live_location_stop : R.string.btn_live_location);
         });
+
+        // Week 5: shake to SOS and the siren.
+        setupShakeAndSiren();
     }
 
     /**
@@ -159,6 +193,25 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updatePermissionCard();
+        // Week 5: listen for shakes only while this screen is open (saves battery).
+        if (switchShake.isChecked()) {
+            shakeSensor.start();
+        }
+    }
+
+    /** Week 5: onPause() runs when this screen goes to the background. */
+    @Override
+    protected void onPause() {
+        super.onPause();
+        shakeSensor.stop();
+    }
+
+    /** Week 5: onDestroy() runs when this screen is closed for good. */
+    @Override
+    protected void onDestroy() {
+        sirenPlayer.stop(); // never leave the siren playing with no way to stop it
+        closeCountdown();   // stop a countdown that is running for a screen that is closing
+        super.onDestroy();
     }
 
     /**
@@ -177,6 +230,8 @@ public class MainActivity extends AppCompatActivity {
         tvSosStatus = findViewById(R.id.tvSosStatus);
         cardPermissions = findViewById(R.id.cardPermissions);
         btnAllowPermissions = findViewById(R.id.btnAllowPermissions);
+        btnSiren = findViewById(R.id.btnSiren);
+        switchShake = findViewById(R.id.switchShake);
     }
 
     // =====================================================================
@@ -476,7 +531,138 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // =====================================================================
-    // 5. HELPLINE BUTTONS
+    // 5. SHAKE TO SOS AND SIREN (Week 5)
+    // =====================================================================
+
+    private void setupShakeAndSiren() {
+        // SharedPreferences: a small key-value file inside the phone for settings.
+        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        shakeSensor = new ShakeSensor(this, this::onPhoneShaken);
+        sirenPlayer = new SirenPlayer(this);
+
+        // Show the saved choice (off the first time).
+        switchShake.setChecked(prefs.getBoolean(KEY_SHAKE_ENABLED, false));
+        switchShake.setOnCheckedChangeListener((button, isChecked) -> {
+            if (isChecked && !shakeSensor.isAvailable()) {
+                Toast.makeText(this, R.string.shake_not_available, Toast.LENGTH_LONG).show();
+                button.setChecked(false);
+                return;
+            }
+            prefs.edit().putBoolean(KEY_SHAKE_ENABLED, isChecked).apply(); // save the choice
+            if (isChecked) {
+                shakeSensor.start();
+            } else {
+                shakeSensor.stop();
+            }
+        });
+
+        btnSiren.setOnClickListener(v -> toggleSiren());
+    }
+
+    /** Called by ShakeSensor when the phone is shaken 3 times. */
+    private void onPhoneShaken() {
+        if (sosInProgress || countdownDialog != null) {
+            return; // an SOS or a countdown is already running
+        }
+        vibrate(); // let the user feel that the shake was noticed
+        if (contactCount == 0) {
+            showNoContactsDialog();
+            return;
+        }
+        showShakeCountdown();
+    }
+
+    /**
+     * Shows "Sending SOS in 5 seconds..." and counts down. If the user does nothing,
+     * the SOS is sent. "Cancel" stops it (for example if the phone was shaken by mistake).
+     * No "Send SOS alert?" question here: in danger, the user may not be able to tap.
+     */
+    private void showShakeCountdown() {
+        countdownDialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.shake_dialog_title)
+                .setMessage(countdownText(SHAKE_COUNTDOWN_MILLIS))
+                .setCancelable(false) // tapping outside does not close it
+                .setPositiveButton(R.string.send_now, null)
+                .setNegativeButton(R.string.cancel, null)
+                .create();
+
+        // CountDownTimer calls onTick() every second, then onFinish() at the end.
+        countdownTimer = new CountDownTimer(SHAKE_COUNTDOWN_MILLIS, 1000) {
+            @Override
+            public void onTick(long millisLeft) {
+                if (countdownDialog != null) {
+                    countdownDialog.setMessage(countdownText(millisLeft));
+                }
+            }
+
+            @Override
+            public void onFinish() {
+                closeCountdown();
+                startSos();
+            }
+        };
+
+        countdownDialog.setOnShowListener(d -> {
+            countdownDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                closeCountdown();
+                startSos();
+            });
+            countdownDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> closeCountdown());
+        });
+        countdownDialog.show();
+        countdownTimer.start();
+    }
+
+    /** "Sending SOS in 4 seconds..." (rounded up, so it shows 5, 4, 3, 2, 1). */
+    private String countdownText(long millisLeft) {
+        int seconds = (int) Math.ceil(millisLeft / 1000.0);
+        return getResources().getQuantityString(R.plurals.shake_countdown, seconds, seconds);
+    }
+
+    /** Stops the timer and closes the pop-up. Safe to call more than once. */
+    private void closeCountdown() {
+        if (countdownTimer != null) {
+            countdownTimer.cancel();
+            countdownTimer = null;
+        }
+        if (countdownDialog != null) {
+            countdownDialog.dismiss();
+            countdownDialog = null;
+        }
+    }
+
+    /** Vibrates for half a second. The way to do this changed in Android 8 and 12. */
+    @SuppressWarnings("deprecation")
+    private void vibrate() {
+        Vibrator vibrator;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            VibratorManager manager = getSystemService(VibratorManager.class);
+            vibrator = (manager != null) ? manager.getDefaultVibrator() : null;
+        } else {
+            vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        }
+        if (vibrator == null || !vibrator.hasVibrator()) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createOneShot(500, VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+            vibrator.vibrate(500);
+        }
+    }
+
+    /** Starts or stops the siren, and changes the button text. */
+    private void toggleSiren() {
+        if (sirenPlayer.isPlaying()) {
+            sirenPlayer.stop();
+        } else {
+            sirenPlayer.start();
+        }
+        btnSiren.setText(sirenPlayer.isPlaying() ? R.string.btn_siren_stop : R.string.btn_siren);
+    }
+
+    // =====================================================================
+    // 6. HELPLINE BUTTONS
     // =====================================================================
 
     private void setupHelplineButtons() {

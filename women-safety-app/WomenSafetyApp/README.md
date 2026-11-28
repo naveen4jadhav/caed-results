@@ -13,7 +13,7 @@ The step-by-step guides are in [`../docs`](../docs).
 | 2 | Emergency Contacts (add, edit, delete, pick from phone book, Room database) | Done |
 | 3 | Real SOS: location, SMS with map link to all contacts, dialer with 112, permissions | Done |
 | 4 | Nearby police stations (OpenStreetMap) + live location sharing (foreground service) | Done |
-| 5 | Extras (shake to SOS, siren) + testing | Next |
+| 5 | Shake to SOS (with countdown), loud siren, final testing, APK and demo plan | Done |
 
 ## How to open this project
 
@@ -44,6 +44,10 @@ app/src/main/
  │    ├── AddContactActivity.java           add / edit a contact (Week 2)
  │    ├── ContactAdapter.java               fills the contacts list (Week 2)
  │    ├── InsetsUtil.java                   status bar padding helper (Week 2)
+ │    ├── extras/
+ │    │    ├── ShakeDetector.java           the shake rule (Week 5)
+ │    │    ├── ShakeSensor.java             accelerometer connection (Week 5)
+ │    │    └── SirenPlayer.java             loud siren (Week 5)
  │    ├── police/
  │    │    ├── PoliceStationsActivity.java  nearby police stations screen (Week 4)
  │    │    ├── PoliceStationFinder.java     searches OpenStreetMap (Week 4)
@@ -69,6 +73,7 @@ app/src/main/
 app/src/test/java/com/example/womensafety/
  ├── PhoneNumberTest.java                   automatic tests for phone number checks (Week 2)
  ├── sos/SosMessageTest.java                automatic tests for the SOS and live messages (Weeks 3-4)
+ ├── extras/ShakeDetectorTest.java          shake rule tests (Week 5)
  ├── police/GeoUtilsTest.java               distance tests (Week 4)
  └── police/OverpassParserTest.java         OpenStreetMap JSON tests (Week 4)
 ```
@@ -83,6 +88,12 @@ Run the tests with `./gradlew testDebugUnitTest`, or in Android Studio right-cli
 - Live location (Week 4) sends an SMS at the start, every 10 minutes, and at the end.
   Test with 30 minutes and one contact first.
 
+## Building an APK
+
+`./gradlew assembleDebug` (or **Build → Build APK(s)** in Android Studio) creates
+`app/build/outputs/apk/debug/app-debug.apk`, which can be installed on any Android 7.0+ phone.
+
 ## Data credit
 
 Police station data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+The siren sound (`res/raw/siren.wav`) was generated for this project (two sine tones) and is free to use.

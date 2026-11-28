@@ -133,6 +133,16 @@
             android:textSize="14sp"
             android:visibility="gone" />
 
+        <!-- WEEK 5: turn "shake to SOS" on or off. The choice is saved (SharedPreferences). -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchShake"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/shake_switch"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
         <!-- ========== 3. QUICK ACTIONS ========== -->
         <TextView
             android:layout_width="wrap_content"
@@ -177,6 +187,19 @@
             android:text="@string/btn_police_nearby"
             android:textSize="16sp"
             app:icon="@drawable/ic_police"
+            app:iconPadding="16dp" />
+
+        <!-- WEEK 5: loud siren -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSiren"
+            style="@style/Widget.Material3.Button.OutlinedButton.Icon"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:gravity="start|center_vertical"
+            android:text="@string/btn_siren"
+            android:textSize="16sp"
+            app:icon="@drawable/ic_siren"
             app:iconPadding="16dp" />
 
         <!-- ========== 4. HELPLINES ========== -->

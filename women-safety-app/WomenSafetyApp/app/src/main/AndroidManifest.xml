@@ -28,6 +28,10 @@
     <!-- Android 13+: permission to show that notification (asked at runtime) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- ===== Week 5 ===== -->
+    <!-- To vibrate when a shake is noticed. A "normal" permission: no pop-up. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- required="false": the app can still be installed on devices without a
          SIM card or GPS (for example, some tablets). The SOS code handles this. -->
     <uses-feature
