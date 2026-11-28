@@ -24,16 +24,17 @@ public class SosMessageTest {
 
     @Test
     public void mapsLink_hasLatitudeAndLongitudeWithSixDecimals() {
-        assertEquals("https://maps.google.com/?q=12.971599,77.594566",
-                SosMessage.mapsLink(12.971599, 77.594566));
+        // Raichur, Karnataka: 16.200829 North, 77.362289 East
+        assertEquals("https://maps.google.com/?q=16.200829,77.362289",
+                SosMessage.mapsLink(16.200829, 77.362289));
     }
 
     @Test
     public void mapsLink_usesDotEvenWhenPhoneLanguageUsesComma() {
-        // German writes 12,97 instead of 12.97. The link must still use dots.
+        // German writes 16,20 instead of 16.20. The link must still use dots.
         Locale.setDefault(Locale.GERMANY);
-        assertEquals("https://maps.google.com/?q=12.971599,77.594566",
-                SosMessage.mapsLink(12.971599, 77.594566));
+        assertEquals("https://maps.google.com/?q=16.200829,77.362289",
+                SosMessage.mapsLink(16.200829, 77.362289));
     }
 
     @Test
@@ -45,9 +46,9 @@ public class SosMessageTest {
 
     @Test
     public void withLocation_containsTheLinkAndFitsInOneSms() {
-        String message = SosMessage.withLocation(12.971599, 77.594566);
+        String message = SosMessage.withLocation(16.200829, 77.362289);
         assertTrue(message.startsWith("EMERGENCY!"));
-        assertTrue(message.contains("https://maps.google.com/?q=12.971599,77.594566"));
+        assertTrue(message.contains("https://maps.google.com/?q=16.200829,77.362289"));
         // One SMS holds 160 characters. Shorter = faster and cheaper.
         assertTrue("Message is " + message.length() + " characters", message.length() <= 160);
     }

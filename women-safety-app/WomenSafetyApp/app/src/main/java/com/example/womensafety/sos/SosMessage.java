@@ -5,8 +5,8 @@ import java.util.Locale;
 /**
  * SosMessage — builds the text of the SOS SMS.
  *
- * Example of the message the contacts receive:
- *   EMERGENCY! I need help. My location: https://maps.google.com/?q=12.971599,77.594566
+ * Example of the message the contacts receive (a location in Raichur, Karnataka):
+ *   EMERGENCY! I need help. My location: https://maps.google.com/?q=16.200829,77.362289
  *   - Sent by Women Safety app
  *
  * When the contact taps the link, Google Maps opens and shows the exact place.
@@ -26,9 +26,9 @@ public final class SosMessage {
     /**
      * Makes a Google Maps link for a latitude and longitude.
      *
-     * Locale.US makes sure the decimal point is a DOT (12.97). In some languages
+     * Locale.US makes sure the decimal point is a DOT (16.20). In some languages
      * (for example German or French) the number would be written with a comma
-     * (12,97), which would break the link.
+     * (16,20), which would break the link.
      * "%.6f" means: a decimal number with 6 digits after the point (accurate to about 10 cm).
      */
     public static String mapsLink(double latitude, double longitude) {
