@@ -21,6 +21,7 @@ import java.util.concurrent.Executor;
 
 /**
  * SosManager — sends the SOS SMS to every saved emergency contact.
+ * (Week 4: the live location service also uses it, through sendLiveUpdate().)
  *
  * Steps:
  *   1. Build the message (with the location link if we have one).
@@ -69,7 +70,24 @@ public class SosManager {
         String message = (location != null)
                 ? SosMessage.withLocation(location.getLatitude(), location.getLongitude())
                 : SosMessage.withoutLocation();
+        sendToAllContacts(message, location != null, callback);
+    }
 
+    /**
+     * Week 4: sends any message (for example a live location update) to all contacts.
+     * Nobody waits for the result, so there is no callback.
+     */
+    public void sendLiveUpdate(String message) {
+        sendToAllContacts(message, true, null);
+    }
+
+    /**
+     * Sends one message to every contact, on a background thread.
+     * (Week 4: this part was moved out of sendSos() so both features can share it.)
+     *
+     * @param callback gets the result on the main thread. May be null.
+     */
+    private void sendToAllContacts(String message, boolean hadLocation, @Nullable SosCallback callback) {
         // The main thread's executor: used to send the result back to the screen.
         Executor mainThread = ContextCompat.getMainExecutor(appContext);
 
@@ -84,10 +102,12 @@ public class SosManager {
                 }
             }
 
-            SosResult result = new SosResult(contacts.size(), sentCount, location != null);
+            SosResult result = new SosResult(contacts.size(), sentCount, hadLocation);
 
             // ---- Go back to the MAIN thread to update the screen ----
-            mainThread.execute(() -> callback.onSosFinished(result));
+            if (callback != null) {
+                mainThread.execute(() -> callback.onSosFinished(result));
+            }
         });
     }
 

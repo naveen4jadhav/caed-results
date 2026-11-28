@@ -12,8 +12,8 @@ The step-by-step guides are in [`../docs`](../docs).
 | 1 | Project setup + Home screen (SOS button, quick actions, helpline buttons) | Done |
 | 2 | Emergency Contacts (add, edit, delete, pick from phone book, Room database) | Done |
 | 3 | Real SOS: location, SMS with map link to all contacts, dialer with 112, permissions | Done |
-| 4 | Nearby police stations + live location sharing | Next |
-| 5 | Extras (shake to SOS, siren) + testing | — |
+| 4 | Nearby police stations (OpenStreetMap) + live location sharing (foreground service) | Done |
+| 5 | Extras (shake to SOS, siren) + testing | Next |
 
 ## How to open this project
 
@@ -44,6 +44,15 @@ app/src/main/
  │    ├── AddContactActivity.java           add / edit a contact (Week 2)
  │    ├── ContactAdapter.java               fills the contacts list (Week 2)
  │    ├── InsetsUtil.java                   status bar padding helper (Week 2)
+ │    ├── police/
+ │    │    ├── PoliceStationsActivity.java  nearby police stations screen (Week 4)
+ │    │    ├── PoliceStationFinder.java     searches OpenStreetMap (Week 4)
+ │    │    ├── OverpassParser.java          reads the JSON answer (Week 4)
+ │    │    ├── PoliceStationAdapter.java    fills the list (Week 4)
+ │    │    ├── PoliceStation.java           one station (Week 4)
+ │    │    └── GeoUtils.java                distance maths (Week 4)
+ │    ├── live/
+ │    │    └── LocationSharingService.java  live location foreground service (Week 4)
  │    ├── sos/
  │    │    ├── SosMessage.java              SMS text + Google Maps link (Week 3)
  │    │    ├── LocationHelper.java          finds the current location (Week 3)
@@ -59,7 +68,9 @@ app/src/main/
 
 app/src/test/java/com/example/womensafety/
  ├── PhoneNumberTest.java                   automatic tests for phone number checks (Week 2)
- └── sos/SosMessageTest.java                automatic tests for the SOS message (Week 3)
+ ├── sos/SosMessageTest.java                automatic tests for the SOS and live messages (Weeks 3-4)
+ ├── police/GeoUtilsTest.java               distance tests (Week 4)
+ └── police/OverpassParserTest.java         OpenStreetMap JSON tests (Week 4)
 ```
 
 Run the tests with `./gradlew testDebugUnitTest`, or in Android Studio right-click
@@ -69,3 +80,9 @@ Run the tests with `./gradlew testDebugUnitTest`, or in Android Studio right-cli
 
 - Every SOS sends **real SMS** from the phone's SIM. Use test contacts who know you are testing.
 - After the SOS the dialer opens with **112**. Do **not** press call while testing.
+- Live location (Week 4) sends an SMS at the start, every 10 minutes, and at the end.
+  Test with 30 minutes and one contact first.
+
+## Data credit
+
+Police station data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

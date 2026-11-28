@@ -53,6 +53,27 @@ public class SosMessageTest {
         assertTrue("Message is " + message.length() + " characters", message.length() <= 160);
     }
 
+    // ---------------- Week 4: live location messages ----------------
+
+    @Test
+    public void liveMessages_haveTheLinkAndFitInOneSms() {
+        String started = SosMessage.liveStarted(16.200829, 77.362289, 60);
+        assertTrue(started.contains("for 60 minutes"));
+        assertTrue(started.contains("https://maps.google.com/?q=16.200829,77.362289"));
+        assertTrue(started.length() <= 160);
+
+        String update = SosMessage.liveUpdate(16.200829, 77.362289, "10:52 PM");
+        assertTrue(update.contains("(10:52 PM)"));
+        assertTrue(update.contains("https://maps.google.com/?q=16.200829,77.362289"));
+        assertTrue(update.length() <= 160);
+    }
+
+    @Test
+    public void liveStartedWithoutLocation_andStopped_haveNoLink() {
+        assertFalse(SosMessage.liveStartedWithoutLocation(30).contains("http"));
+        assertTrue(SosMessage.liveStopped().contains("stopped sharing"));
+    }
+
     @Test
     public void withoutLocation_asksForACallAndHasNoLink() {
         String message = SosMessage.withoutLocation();

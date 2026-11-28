@@ -50,4 +50,7 @@ dependencies {
 
     // JUnit: for automatic tests that run on the computer (app/src/test)
     testImplementation 'junit:junit:4.13.2'
+    // Week 4: the real org.json library for tests. (Android's built-in org.json
+    // only works on a phone, not in tests that run on the computer.)
+    testImplementation 'org.json:json:20240303'
 }

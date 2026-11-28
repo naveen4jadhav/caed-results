@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.text.format.DateFormat;
@@ -21,6 +22,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.example.womensafety.data.AppDatabase;
+import com.example.womensafety.live.LocationSharingService;
+import com.example.womensafety.police.PoliceStationsActivity;
 import com.example.womensafety.sos.LocationHelper;
 import com.example.womensafety.sos.SosManager;
 import com.google.android.material.button.MaterialButton;
@@ -38,7 +41,8 @@ import java.util.Date;
  *      WEEK 3: the REAL SOS: get the location, SMS every contact, open the dialer with 112.
  *   2. Shows three quick action buttons.
  *      WEEK 2: "Emergency Contacts" opens the contacts screen.
- *      The other two are built in Week 4.
+ *      WEEK 4: "Share Live Location" starts/stops LocationSharingService, and
+ *              "Nearby Police Stations" opens PoliceStationsActivity.
  *   3. Shows helpline buttons (112, 1091, 181). They open the phone
  *      dialer with the number filled in.
  *   4. WEEK 2: Shows how many contacts will get the SOS alert.
@@ -84,6 +88,14 @@ public class MainActivity extends AppCompatActivity {
     /** True if we asked for permissions BECAUSE the user pressed SOS (so we continue after). */
     private boolean sosWaitingForPermission = false;
 
+    // ---- Week 4: live location ----
+    /** The choices in the "Share live location for…" list, in minutes. */
+    private static final int[] LIVE_MINUTES = {30, 60, 120};
+    /** True while LocationSharingService is running (observed from the service). */
+    private boolean liveSharing = false;
+    /** The number of minutes the user chose, waiting for the permission answers. */
+    private int chosenLiveMinutes = 60;
+
     /**
      * Week 3: shows Android's permission pop-up(s) and gives us the answers.
      * It must be created here, before the screen starts.
@@ -91,6 +103,11 @@ public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
                     answers -> onPermissionAnswers());
+
+    /** Week 4: a second launcher, only for live location (its answers are handled differently). */
+    private final ActivityResultLauncher<String[]> livePermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
+                    answers -> onLivePermissionAnswers());
 
     /**
      * onCreate() is called by Android when this screen is first created.
@@ -125,6 +142,13 @@ public class MainActivity extends AppCompatActivity {
 
         // Week 2: keep the hint under the SOS button up to date.
         watchContactCount();
+
+        // Week 4: change the live location button when sharing starts or stops.
+        LocationSharingService.isRunning().observe(this, isRunning -> {
+            liveSharing = Boolean.TRUE.equals(isRunning);
+            btnLiveLocation.setText(liveSharing
+                    ? R.string.btn_live_location_stop : R.string.btn_live_location);
+        });
     }
 
     /**
@@ -366,11 +390,12 @@ public class MainActivity extends AppCompatActivity {
         // Week 2: open the Emergency Contacts screen.
         btnContacts.setOnClickListener(v -> openContactsScreen());
 
-        // TODO (Week 4): start live location sharing.
-        btnLiveLocation.setOnClickListener(v -> showComingSoon(R.string.btn_live_location, 4));
+        // Week 4: start or stop live location sharing.
+        btnLiveLocation.setOnClickListener(v -> onLiveLocationClicked());
 
-        // TODO (Week 4): show nearby police stations on the map.
-        btnPoliceNearby.setOnClickListener(v -> showComingSoon(R.string.btn_police_nearby, 4));
+        // Week 4: show nearby police stations.
+        btnPoliceNearby.setOnClickListener(v ->
+                startActivity(new Intent(this, PoliceStationsActivity.class)));
     }
 
     /** Opens ContactsActivity. An Intent says "go from THIS screen to THAT screen". */
@@ -378,20 +403,80 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, ContactsActivity.class));
     }
 
-    /**
-     * Shows a short "will be added in Week X" message at the bottom of the screen.
-     *
-     * @param featureNameId the feature name from strings.xml
-     * @param week          the week in which the feature will be built
-     */
-    private void showComingSoon(int featureNameId, int week) {
-        String featureName = getString(featureNameId);
-        String message = getString(R.string.coming_soon, featureName, week);
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    // =====================================================================
+    // 4. LIVE LOCATION (Week 4)
+    // =====================================================================
+
+    private void onLiveLocationClicked() {
+        if (liveSharing) {
+            // Already sharing: ask before stopping.
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.live_stop_dialog_title)
+                    .setMessage(R.string.live_stop_dialog_message)
+                    .setPositiveButton(R.string.live_stop, (dialog, which) ->
+                            LocationSharingService.stop(this))
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            return;
+        }
+        if (contactCount == 0) {
+            showNoContactsDialog();
+            return;
+        }
+        // Let the user choose for how long. The list shows the SMS cost too.
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.live_dialog_title)
+                .setItems(R.array.live_durations, (dialog, which) -> {
+                    chosenLiveMinutes = LIVE_MINUTES[which];
+                    startLiveSharingIfAllowed();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    /** Checks the permissions, asks for the missing ones, then starts sharing. */
+    private void startLiveSharingIfAllowed() {
+        if (hasSmsPermission() && LocationHelper.hasLocationPermission(this)
+                && hasNotificationPermission()) {
+            startLiveSharing();
+            return;
+        }
+        String[] permissions = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                ? new String[]{Manifest.permission.SEND_SMS, Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS}
+                : SOS_PERMISSIONS;
+        livePermissionLauncher.launch(permissions);
+    }
+
+    /** SMS and location are required. The notification permission is nice to have. */
+    private void onLivePermissionAnswers() {
+        updatePermissionCard();
+        if (hasSmsPermission() && LocationHelper.hasLocationPermission(this)) {
+            startLiveSharing();
+        } else {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.live_permission_title)
+                    .setMessage(R.string.live_permission_message)
+                    .setPositiveButton(R.string.btn_open_settings, (dialog, which) -> openAppSettings())
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        }
+    }
+
+    private void startLiveSharing() {
+        LocationSharingService.start(this, chosenLiveMinutes);
+        Toast.makeText(this, R.string.live_started, Toast.LENGTH_LONG).show();
+    }
+
+    /** Before Android 13 (TIRAMISU), notifications did not need a permission. */
+    private boolean hasNotificationPermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     // =====================================================================
-    // 4. HELPLINE BUTTONS
+    // 5. HELPLINE BUTTONS
     // =====================================================================
 
     private void setupHelplineButtons() {

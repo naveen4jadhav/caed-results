@@ -17,6 +17,17 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- ===== Week 4 ===== -->
+    <!-- To search for nearby police stations on the internet (OpenStreetMap).
+         INTERNET is a "normal" permission: no pop-up is needed. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- To keep sharing the live location while the app is closed.
+         A "foreground service" must show a notification, so the user always knows. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Android 13+: permission to show that notification (asked at runtime) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- required="false": the app can still be installed on devices without a
          SIM card or GPS (for example, some tablets). The SOS code handles this. -->
     <uses-feature
@@ -57,6 +68,19 @@
             android:exported="false"
             android:parentActivityName=".ContactsActivity"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Week 4: the Nearby Police Stations screen -->
+        <activity
+            android:name=".police.PoliceStationsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <!-- Week 4: the service that shares the live location in the background.
+             foregroundServiceType="location" tells Android it uses the location. -->
+        <service
+            android:name=".live.LocationSharingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
     </application>
 

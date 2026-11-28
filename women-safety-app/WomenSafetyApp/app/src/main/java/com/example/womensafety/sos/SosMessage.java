@@ -44,4 +44,28 @@ public final class SosMessage {
     public static String withoutLocation() {
         return START + "My location is not available. Please call me now." + END;
     }
+
+    // ===================== Week 4: live location messages =====================
+
+    /** First message when live sharing starts. */
+    public static String liveStarted(double latitude, double longitude, int minutes) {
+        return "I am sharing my live location with you for " + minutes + " minutes. Now here: "
+                + mapsLink(latitude, longitude) + END;
+    }
+
+    /** First message when live sharing starts but the location is not found yet. */
+    public static String liveStartedWithoutLocation(int minutes) {
+        return "I am sharing my live location with you for " + minutes
+                + " minutes. My location is not available yet." + END;
+    }
+
+    /** Sent every few minutes while sharing. time is for example "10:52 PM". */
+    public static String liveUpdate(double latitude, double longitude, String time) {
+        return "Live location update (" + time + "): " + mapsLink(latitude, longitude) + END;
+    }
+
+    /** Last message, when sharing stops. */
+    public static String liveStopped() {
+        return "I have stopped sharing my live location." + END;
+    }
 }
