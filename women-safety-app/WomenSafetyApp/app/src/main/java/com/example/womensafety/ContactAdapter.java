@@ -87,7 +87,7 @@ public class ContactAdapter extends RecyclerView.Adapter<ContactAdapter.ContactV
         return contacts.size();
     }
 
-    /** "priya" -> "P". Returns "?" if the name is empty. */
+    /** "archana" -> "A". Returns "?" if the name is empty. */
     private static String firstLetter(String name) {
         String trimmed = name.trim();
         if (trimmed.isEmpty()) {

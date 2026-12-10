@@ -15,7 +15,7 @@ import androidx.room.PrimaryKey;
  *   | id | name         | phone         |
  *   +----+--------------+---------------+
  *   | 1  | Amma         | +919876543210 |
- *   | 2  | Priya        | 9123456780    |
+ *   | 2  | Archana      | 9123456780    |
  *   +----+--------------+---------------+
  */
 @Entity(tableName = "contacts")
