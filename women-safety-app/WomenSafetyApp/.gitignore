@@ -1,0 +1,10 @@
+# Android Studio / Gradle generated files (do not commit these)
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.cxx/
